@@ -2,1254 +2,739 @@
 <html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Iqtisodiyot nazariyasi — Telegram Quiz Bot</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iqtisodiyot nazariyasi — Quiz Bot</title>
   <style>
     :root {
-      --tg-blue: #2AABEE;
-      --tg-blue-dark: #229ED9;
-      --tg-bg: #E7EBF0;
-      --tg-bubble: #FFFFFF;
-      --tg-text: #0F172A;
-      --tg-subtext: #64748B;
-      --tg-border: #E2E8F0;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.16);
+      --ok-border: #22c55e;
+      --bad-bg: rgba(239, 68, 68, 0.16);
+      --bad-border: #ef4444;
+      --border: rgba(148, 163, 184, 0.18);
     }
-    html.dark {
-      --tg-bg: #0E1621;
-      --tg-bubble: #182533;
-      --tg-text: #F1F5F9;
-      --tg-subtext: #8E9FAD;
-      --tg-border: #243447;
-    }
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--tg-bg);
-      color: var(--tg-text);
-      -webkit-tap-highlight-color: transparent;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #0b1120 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
     }
-    .tg-pattern {
-      background-image: radial-gradient(rgba(42, 171, 238, 0.12) 1px, transparent 1px);
-      background-size: 18px 18px;
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
     }
-    html.dark .tg-pattern {
-      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .tg-bubble {
-      background-color: var(--tg-bubble);
-      border-color: var(--tg-border);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
     }
-    .tg-inline-btn {
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
     }
-    .tg-inline-btn:active:not(:disabled) {
-      transform: scale(0.988);
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    @keyframes popIn {
-      0% { opacity: 0; transform: translateY(8px) scale(0.985); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+    @media (max-width: 600px) {
+      .controls { grid-template-columns: 1fr; }
     }
-    .animate-bubble {
-      animation: popIn 0.22s ease-out forwards;
+    select, button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      cursor: pointer;
     }
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 9999px; }
+    button.primary {
+      background: var(--accent);
+      color: #062033;
+      font-weight: 700;
+      border: none;
+    }
+    button.secondary {
+      background: var(--card-2);
+    }
+    .progress-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .bar {
+      height: 8px;
+      background: #0b1120;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+    .quiz-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+    .q-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+    }
+    .q-text {
+      font-size: 18px;
+      line-height: 1.45;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--card-2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-size: 15px;
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .opt-btn:disabled {
+      cursor: default;
+    }
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+    .opt-btn.wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+    }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.45;
+      display: none;
+    }
+    .feedback.show.ok {
+      display: block;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: #dcfce7;
+    }
+    .feedback.show.bad {
+      display: block;
+      background: var(--bad-bg);
+      border: 1px solid var(--bad-border);
+      color: #fee2e2;
+    }
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      gap: 10px;
+    }
+    .result-box {
+      text-align: center;
+      padding: 10px 0;
+    }
+    .score-big {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--accent-2);
+      margin: 8px 0;
+    }
+    .share-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0284c7;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
-<body class="tg-pattern min-h-screen flex flex-col">
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1 class="title">📊 Iqtisodiyot nazariyasi — Quiz Bot</h1>
+        <div class="subtitle">210 ta savol • 20 ta variant (25 tadan) • Xato javobda 3.5 soniya kutish</div>
+      </div>
+      <div id="liveScore" style="font-weight:700; color:var(--accent-2);">✅ 0 | ❌ 0</div>
+    </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-slate-900/95 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-xl max-w-[92vw] text-center border border-white/10">
-    <span id="toast-icon">✅</span>
-    <span id="toast-text">Xabar</span>
+    <div class="controls">
+      <select id="variantSelect" aria-label="Variant tanlash"></select>
+      <select id="modeSelect" aria-label="Rejim tanlash">
+        <option value="instant">⚡ Telegram Quiz rejimi (darhol javob)</option>
+        <option value="exam">📝 Imtihon rejimi (oxirida ko‘rish)</option>
+      </select>
+      <button class="primary" id="restartBtn">🔄 Qayta boshlash</button>
+    </div>
+
+    <div class="progress-box">
+      <div class="progress-top">
+        <span id="progressLabel">Savol 1 / 25</span>
+        <span id="variantBadge">1-variant</span>
+      </div>
+      <div class="bar"><div class="bar-fill" id="progressBar"></div></div>
+    </div>
+
+    <div class="quiz-card" id="quizContainer"></div>
   </div>
 
-  <!-- Confirm Modal -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs items-center justify-center p-4">
-    <div class="tg-bubble rounded-2xl max-w-sm w-full p-5 shadow-2xl border">
-      <div class="flex items-center gap-2.5 mb-2">
-        <span class="text-xl">🛑</span>
-        <h3 id="confirm-title" class="text-base font-bold">Testni yakunlaysizmi?</h3>
-      </div>
-      <p id="confirm-desc" class="text-xs sm:text-sm opacity-80 mb-5 leading-relaxed">
-        Hozirgacha belgilangan javoblaringiz hisoblanadi va umumiy natija ko‘rsatiladi.
-      </p>
-      <div class="flex items-center justify-end gap-2">
-        <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-500/15 hover:bg-slate-500/25 transition">
-          Davom etish
-        </button>
-        <button id="confirm-ok" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#2AABEE] hover:bg-[#229ED9] transition">
-          Yakunlash
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Telegram Bot Header -->
-  <header class="tg-bubble border-b sticky top-0 z-30">
-    <div class="max-w-2xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
-      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group min-w-0">
-        <div class="relative shrink-0">
-          <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-[#0088cc] to-[#2AABEE] text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
-            📊
-          </div>
-          <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#182533]"></span>
-        </div>
-        <div class="truncate">
-          <div class="flex items-center gap-1">
-            <h1 class="text-sm sm:text-base font-bold truncate">Iqtisodiyot Quiz Bot</h1>
-            <svg class="w-4 h-4 text-[#2AABEE] shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-            </svg>
-          </div>
-          <p class="text-[11px] text-[#2AABEE] font-medium">bot • 210 ta savol • 20 variant</p>
-        </div>
-      </button>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="sound-btn" onclick="toggleSound()" class="p-2 rounded-full hover:bg-slate-500/10 transition text-sm" title="Ovozni yoqish/o‘chirish">
-          🔊
-        </button>
-        <button id="theme-btn" onclick="toggleDarkMode()" class="p-2 rounded-full hover:bg-slate-500/10 transition text-sm" title="Tungi/Kunduzgi rejim">
-          🌙
-        </button>
-        <button onclick="shareBotToTelegram()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#2AABEE] hover:bg-[#229ED9] text-white shadow-xs transition">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
-          </svg>
-          <span>Ulashish</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Chat / Mini App Container -->
-  <main class="flex-1 max-w-2xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6">
-
-    <!-- ==================== 1. HOME / BOT START SCREEN ==================== -->
-    <section id="home-screen" class="space-y-4">
-      <!-- Bot Welcome Message Bubble -->
-      <div class="tg-bubble rounded-2xl rounded-tl-xs p-4 sm:p-5 border animate-bubble space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-[#2AABEE]">Iqtisodiyot Quiz Bot</span>
-          <span class="text-[10px] opacity-50">210 ta yakuniy savol</span>
-        </div>
-        <p class="text-sm sm:text-[15px] leading-relaxed">
-          Assalomu alaykum! 👋 Men <strong>Iqtisodiyot nazariyasi</strong> fanidan <strong>210 ta</strong> yakuniy test savollarini <strong>20 xil variant</strong>ga (har birida 25 tadan savol) ajratib tayyorladim.
-        </p>
-        <p class="text-xs sm:text-sm opacity-80 leading-relaxed">
-          👇 Pastdan biror variantni tanlang: javobni bosganingizda darhol <strong>✅ to‘g‘ri</strong> yoki <strong>❌ xato</strong> ekanini ko‘rsataman, oxirida esa nechtasini topganingizni hisoblab beraman!
-        </p>
-
-        <!-- Quick Action Inline Keyboard -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-          <button onclick="startQuiz('random')" class="tg-inline-btn py-2.5 px-3 rounded-xl bg-[#2AABEE] hover:bg-[#229ED9] text-white font-semibold text-xs sm:text-sm shadow-xs text-center">
-            🎲 Tasodifiy 25 ta
-          </button>
-          <button onclick="startQuiz('all')" class="tg-inline-btn py-2.5 px-3 rounded-xl bg-[#2AABEE]/12 hover:bg-[#2AABEE]/20 text-[#2AABEE] font-semibold text-xs sm:text-sm text-center">
-            📚 Barcha 210 ta
-          </button>
-          <button id="mistakes-btn" onclick="startQuiz('mistakes')" class="tg-inline-btn py-2.5 px-3 rounded-xl bg-rose-500/12 hover:bg-rose-500/20 text-rose-500 font-semibold text-xs sm:text-sm text-center">
-            🎯 Xatolar (<span id="mistakes-count">0</span>)
-          </button>
-        </div>
-      </div>
-
-      <!-- Quiz Bot Settings Bubble -->
-      <div class="tg-bubble rounded-2xl p-4 border space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs sm:text-sm font-bold">⚙️ Bot ishlash rejimi</p>
-            <p class="text-[11px] opacity-65">Javob bosilganda qanday ishlasin?</p>
-          </div>
-          <div class="flex bg-slate-500/10 p-1 rounded-xl text-[11px] sm:text-xs font-semibold">
-            <button id="mode-quiz-btn" onclick="setMode('quiz')" class="px-2.5 py-1.5 rounded-lg bg-[#2AABEE] text-white shadow-xs transition">
-              🤖 Quiz Bot
-            </button>
-            <button id="mode-exam-btn" onclick="setMode('exam')" class="px-2.5 py-1.5 rounded-lg opacity-75 hover:opacity-100 transition">
-              📝 Imtihon
-            </button>
-          </div>
-        </div>
-
-        <div id="auto-next-row" class="flex items-center justify-between pt-2 border-t border-slate-500/15">
-          <div>
-            <p class="text-xs font-semibold">Keyingi savolga avtomatik o‘tish</p>
-            <p class="text-[11px] opacity-65">Javob belgilangach 1.3 soniyada keyingi savol ochiladi</p>
-          </div>
-          <button id="auto-next-toggle" onclick="toggleAutoNext()" class="w-11 h-6 rounded-full bg-[#2AABEE] relative transition">
-            <span id="auto-next-knob" class="w-4 h-4 rounded-full bg-white absolute top-1 left-6 transition-all"></span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 20 Variants Inline Keyboard Bubble -->
-      <div class="tg-bubble rounded-2xl p-4 border space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold">🗂 20 ta tayyor variant (25 savoldan)</h2>
-            <p class="text-[11px] opacity-65">Guruhdoshlar bilan bir xil variantni ishlab bellashing</p>
-          </div>
-          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#2AABEE]/15 text-[#2AABEE]">1–20</span>
-        </div>
-
-        <div id="variants-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <!-- Injected by JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 2. ACTIVE TELEGRAM QUIZ POLL SCREEN ==================== -->
-    <section id="quiz-screen" class="hidden space-y-3">
-      <!-- Top Poll Status Bar -->
-      <div class="tg-bubble rounded-2xl p-3.5 border space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="quiz-badge" class="px-2.5 py-1 rounded-lg bg-[#2AABEE]/15 text-[#2AABEE] font-bold text-xs">
-              1-variant
-            </span>
-            <span id="quiz-progress-text" class="text-xs sm:text-sm font-bold">
-              1 / 25
-            </span>
-            <span id="live-score-pill" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-              ✅ 0 • ❌ 0
-            </span>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-mono font-semibold opacity-75 bg-slate-500/10 px-2 py-1 rounded-lg">
-              ⏱ <span id="quiz-timer">00:00</span>
-            </span>
-            <button onclick="confirmFinishQuiz()" class="px-3 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition">
-              Yakunlash
-            </button>
-          </div>
-        </div>
-
-        <!-- Progress Bar -->
-        <div class="w-full h-1.5 bg-slate-500/15 rounded-full overflow-hidden">
-          <div id="quiz-progress-bar" class="h-full bg-[#2AABEE] transition-all duration-300 rounded-full" style="width: 4%"></div>
-        </div>
-      </div>
-
-      <!-- Telegram Quiz Poll Bubble -->
-      <div id="poll-bubble" class="tg-bubble rounded-2xl rounded-tl-xs p-4 sm:p-6 border animate-bubble space-y-4">
-        <div class="flex items-center justify-between text-[11px] opacity-60">
-          <span class="font-semibold text-[#2AABEE] opacity-100">📊 Viktorina (Quiz) • Baza №<span id="question-bank-id">1</span></span>
-          <span id="anon-vote-label">Bitta javobni tanlang</span>
-        </div>
-
-        <h2 id="question-text" class="text-[15px] sm:text-lg font-bold leading-snug">
-          Savol yuklanmoqda...
-        </h2>
-
-        <!-- A, B, C, D Telegram Inline Options -->
-        <div id="options-container" class="space-y-2.5">
-          <!-- Options injected by JS -->
-        </div>
-
-        <!-- Telegram Quiz Explanation Lightbulb Box -->
-        <div id="explanation-box" class="hidden rounded-xl p-3.5 text-xs sm:text-sm bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5">
-          <span class="text-base shrink-0">💡</span>
-          <div class="space-y-0.5">
-            <p id="explanation-status" class="font-bold"></p>
-            <p id="explanation-text" class="opacity-85 leading-relaxed"></p>
-          </div>
-        </div>
-
-        <!-- Poll Footer -->
-        <div class="flex items-center justify-between pt-1 text-[11px] opacity-60">
-          <span id="answered-counter">Javob berildi: 0 / 25</span>
-          <span id="auto-advance-indicator" class="hidden text-[#2AABEE] font-semibold">Keyingi savolga o‘tilmoqda...</span>
-        </div>
-      </div>
-
-      <!-- Bottom Inline Keyboard Navigation -->
-      <div class="grid grid-cols-2 gap-2.5">
-        <button id="prev-btn" onclick="prevQuestion()" class="tg-bubble tg-inline-btn py-3 px-4 rounded-xl border font-semibold text-xs sm:text-sm disabled:opacity-40 flex items-center justify-center gap-1.5">
-          <span>⬅️ Oldingi</span>
-        </button>
-        <button id="next-btn" onclick="nextQuestion()" class="tg-inline-btn py-3 px-4 rounded-xl bg-[#2AABEE] hover:bg-[#229ED9] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-xs">
-          <span id="next-btn-label">Keyingi ➡️</span>
-        </button>
-      </div>
-
-      <!-- Compact Question Numbers Map -->
-      <div class="tg-bubble rounded-2xl p-3.5 border">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold opacity-80">Savollar holati</span>
-          <span class="text-[11px] opacity-60">Bosib o‘tish mumkin</span>
-        </div>
-        <div id="question-nav-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 max-h-40 overflow-y-auto pr-0.5">
-          <!-- Injected by JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 3. BOT RESULTS MESSAGE SCREEN ==================== -->
-    <section id="results-screen" class="hidden space-y-4">
-      <!-- Bot Result Bubble -->
-      <div class="tg-bubble rounded-2xl rounded-tl-xs p-5 sm:p-6 border animate-bubble space-y-5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-[#2AABEE]">🏁 Test yakunlandi!</span>
-          <span id="result-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#2AABEE]/15 text-[#2AABEE]">1-variant</span>
-        </div>
-
-        <div class="text-center py-2 space-y-1.5">
-          <div id="result-emoji" class="text-4xl">🏆</div>
-          <div id="result-score-big" class="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            0 / 25
-          </div>
-          <p id="result-percent-text" class="text-sm font-semibold text-[#2AABEE]">
-            Natija: 0%
-          </p>
-          <p id="result-verdict" class="text-xs sm:text-sm opacity-80 max-w-md mx-auto pt-1"></p>
-        </div>
-
-        <!-- Stats Grid -->
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="rounded-xl p-3 bg-emerald-500/12 border border-emerald-500/20">
-            <div id="stat-correct" class="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
-            <div class="text-[11px] font-semibold opacity-75">✅ To‘g‘ri</div>
-          </div>
-          <div class="rounded-xl p-3 bg-rose-500/12 border border-rose-500/20">
-            <div id="stat-wrong" class="text-lg sm:text-xl font-extrabold text-rose-600 dark:text-rose-400">0</div>
-            <div class="text-[11px] font-semibold opacity-75">❌ Xato / Bo‘sh</div>
-          </div>
-          <div class="rounded-xl p-3 bg-slate-500/10 border border-slate-500/20">
-            <div id="stat-time" class="text-lg sm:text-xl font-extrabold">00:00</div>
-            <div class="text-[11px] font-semibold opacity-75">⏱ Vaqt</div>
-          </div>
-        </div>
-
-        <!-- Telegram Inline Share & Action Keyboard -->
-        <div class="space-y-2 pt-1">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button onclick="shareScoreToTelegram()" class="tg-inline-btn py-2.5 px-4 rounded-xl bg-[#2AABEE] hover:bg-[#229ED9] text-white font-semibold text-xs sm:text-sm shadow-xs flex items-center justify-center gap-1.5">
-              <span>✈️ Telegram guruhga ulashish</span>
-            </button>
-            <button onclick="copyResultText()" class="tg-inline-btn py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5">
-              <span>📋 Natijani nusxalash</span>
-            </button>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="retryCurrentQuiz()" class="tg-inline-btn py-2.5 px-3 rounded-xl bg-slate-500/12 hover:bg-slate-500/20 font-semibold text-xs sm:text-sm">
-              🔄 Qayta ishlash
-            </button>
-            <button onclick="goHome()" class="tg-inline-btn py-2.5 px-3 rounded-xl bg-slate-500/12 hover:bg-slate-500/20 font-semibold text-xs sm:text-sm">
-              🗂 Boshqa variant
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Review Section -->
-      <div class="tg-bubble rounded-2xl p-4 border space-y-3">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h3 class="text-sm sm:text-base font-bold">📋 Javoblar tahlili</h3>
-          <div class="flex gap-1.5 text-xs font-semibold">
-            <button onclick="filterReview('all')" id="rev-filter-all" class="px-3 py-1 rounded-lg bg-[#2AABEE] text-white">Barchasi</button>
-            <button onclick="filterReview('wrong')" id="rev-filter-wrong" class="px-3 py-1 rounded-lg bg-slate-500/15">Faqat xatolar</button>
-          </div>
-        </div>
-        <div id="review-list" class="space-y-2.5">
-          <!-- Review items injected by JS -->
-        </div>
-      </div>
-    </section>
-
-  </main>
+  <div class="toast" id="toast">Nusxalandi!</div>
 
   <script>
-    // =========================================================================
-    // 1. ALL 210 QUESTIONS WITH ACCURATE OPTIONS & EXPLANATIONS
-    // =========================================================================
-    const QUESTIONS_DB = [
-      { id: 1, q: "Ehtiyojlarni qondirish maqsadida mahsulot va xizmatlarning ishlatilishi, foydalanilishi jarayoni nima deb ataladi?", opts: ["Iste’mol", "Ayirboshlash", "Taqsimot", "Jamg‘arish"], ans: 0, exp: "Ehtiyojlarni qondirish uchun yaratilgan ne’matlardan foydalanish jarayoni iste’mol deyiladi." },
-      { id: 2, q: "Quyidagilardan qaysi biri iqtisodiy resurslar tarkibini to‘liq aks ettiradi?", opts: ["Tabiiy, moddiy, mehnat va moliyaviy resurslar", "Faqat ishchi kuchi va pul mablag‘lari", "Faqat yer va tabiiy boyliklar", "Faqat tayyor iste’mol tovarlari"], ans: 0, exp: "Iqtisodiy resurslar tabiiy, moddiy, mehnat va moliyaviy (hamda tadbirkorlik) resurslaridan iborat." },
-      { id: 3, q: "Unumli iste’mol qanday jarayonni anglatadi?", opts: ["Oziq-ovqat va kiyim-kechakdan foydalanishni", "Ishlab chiqarish vositalari va ishchi kuchidan foydalanib yangi mahsulot yaratish jarayonini", "Dam olish va sayohat qilishni", "Shaxsiy buyumlarni ishlatishni"], ans: 1, exp: "Ishlab chiqarish jarayonida resurslarning sarflanib, yangi mahsulotga aylanishi unumli iste’moldir." },
-      { id: 4, q: "Unumli iste’mol qanday sohada vujudga keladi?", opts: ["Savdo sohasida", "Uy xo‘jaligida", "Ishlab chiqarish sohasida", "Maishiy xizmatda"], ans: 2, exp: "Unumli iste’mol bevosita moddiy va nomoddiy ishlab chiqarish sohasida kechadi." },
-      { id: 5, q: "Cheklangan resurslar bilan cheksiz ehtiyojlarni to‘laroq qondirib borishga qanday erishiladi?", opts: ["Narxlarni sun’iy oshirish orqali", "Ishlab chiqarishni qisqartirish orqali", "Qo‘shimcha pul bosib chiqarish orqali", "Resurslardan samarali va oqilona foydalanish orqali"], ans: 3, exp: "Iqtisodiyotning bosh muammosi cheklangan resurslardan eng yuqori samaradorlik bilan foydalanish orqali hal etiladi." },
-      { id: 6, q: "Insonning shaxsiy manfaati, qiziqishlari va turmush tarziga moslab qondirilishi mumkin bo‘lgan ehtiyojlar qanday ehtiyojlar deyiladi?", opts: ["Yakka tartibdagi (shaxsiy) ehtiyojlar", "Jamoaviy ehtiyojlar", "Umumdavlat ehtiyojlari", "Ishlab chiqarish ehtiyojlari"], ans: 0, exp: "Har bir alohida shaxsning didi va turmush tarziga xos ehtiyojlar yakka tartibdagi (shaxsiy) ehtiyojlardir." },
-      { id: 7, q: "Kishilarning bilim va dam olish, madaniy saviyasini oshirish kabi ehtiyojlari qanday ehtiyoj turiga kiradi?", opts: ["Birlamchi moddiy ehtiyojlar", "Ma’naviy-madaniy (ijtimoiy) ehtiyojlar", "Fiziologik ehtiyojlar", "Ishlab chiqarish ehtiyojlari"], ans: 1, exp: "Bilim olish, san’at, dam olish va madaniy yuksalish ma’naviy-madaniy ehtiyojlarga kiradi." },
-      { id: 8, q: "Mamlakat chegarasining daxlsizligi, uning mudofaa qobiliyatining mustahkamligiga bo‘lgan ehtiyoj qanday ehtiyoj turiga kiradi?", opts: ["Shaxsiy ehtiyoj", "Moddiy ehtiyoj", "Umumjamiyat (jamoaviy) ehtiyojlar", "Oilaviy ehtiyoj"], ans: 2, exp: "Mudofaa va xavfsizlik barcha fuqarolar uchun birgalikda qondiriladigan umumjamiyat ehtiyojidir." },
-      { id: 9, q: "“Avstriya” maktabi asoschilari kimlar?", opts: ["A. Smit, D. Rikardo, U. Petti", "J. M. Keyns, M. Fridmen", "F. Kene, A. Tyurgo", "K. Menger, F. Vizer, E. Bem-Baverk"], ans: 3, exp: "Karl Menger, Fridrix fon Vizer va Eygen fon Bem-Baverk Avstriya marjinalizm maktabi asoschilaridir." },
-      { id: 10, q: "“Ish bilan bandlik, foiz va pulning umumiy nazariyasi” nomli kitobning muallifi kim?", opts: ["Jon Meynard Keyns", "Adam Smit", "David Rikardo", "Karl Marks"], ans: 0, exp: "J. M. Keynsning ushbu mashhur asari 1936-yilda nashr etilgan va makroiqtisodiyotga asos solgan." },
-      { id: 11, q: "“Ko‘rinmas qo‘l” kontseptsiyasining asoschisi kim?", opts: ["Karl Marks", "Adam Smit", "Alfred Marshall", "Jon Keyns"], ans: 1, exp: "Adam Smit «Xalqlar boyligi» asarida bozorning o‘zini-o‘zi tartibga soluvchi mexanizmini «ko‘rinmas qo‘l» deb atagan." },
-      { id: 12, q: "«Siyosiy iqtisod traktati» (1615) nomli asari orqali birinchi bo‘lib iqtisodiyot nazariyasi faniga nom bergan iqtisodchi olim kim?", opts: ["Uilyam Petti", "Fransua Kene", "Antuan Monkreten", "Tomas Man"], ans: 2, exp: "Fransuz merkantilisti Antuan de Monkreten 1615-yilda «Siyosiy iqtisod traktati» asarini yozgan." },
-      { id: 13, q: "A.Smit va D.Rikardo qaysi iqtisodiy maktabning yirik vakillari hisoblanadi?", opts: ["Merkantilizm maktabi", "Fiziokratizm maktabi", "Keynschilik maktabi", "Klassik siyosiy iqtisod maktabi"], ans: 3, exp: "Adam Smit va David Rikardo klassik siyosiy iqtisod maktabining eng yirik namoyandalaridir." },
-      { id: 14, q: "Ilk klassik iqtisodiy maktab qaysi davlatda vujudga kelgan?", opts: ["Angliyada (Buyuk Britaniya)", "Fransiyada", "Germaniyada", "AQShda"], ans: 0, exp: "Klassik siyosiy iqtisod maktabi XVII–XVIII asrlarda Angliyada shakllangan." },
-      { id: 15, q: "Intsitutsionalizm qaysi so‘zdan olingan, ma’nosi nima?", opts: ["Yunoncha “oikos” — uy xo‘jaligi", "Lotincha “institutum” — muassasa, tartib-qoida, odat", "Fransuzcha “laissez” — erkinlik", "Inglizcha “market” — bozor"], ans: 1, exp: "Institutsionalizm lotincha «institutum» (muassasa, tartib-qoida, urf-odat) so‘zidan olingan." },
-      { id: 16, q: "Jamiyat boyligining manbai puldan, oltindan iborat, boylik savdoda paydo bo‘ladi deb ta’kidlagan oqim nomi?", opts: ["Fiziokratizm", "Marjinalizm", "Merkantilizm", "Monetarizm"], ans: 2, exp: "Merkantilistlar boylikning asosiy manbai oltin-kumush va tashqi savdo deb hisoblashgan." },
-      { id: 17, q: "Klassik iqtisodiy maktab asoschisi kim?", opts: ["Jon Keyns", "Milton Fridmen", "Torsteyn Veblen", "Uilyam Petti"], ans: 3, exp: "Uilyam Petti Angliyada klassik siyosiy iqtisod maktabiga asos solgan." },
-      { id: 18, q: "Jamiyatda insonlarning tabiat ashyolari, boshqa moddiy ashyolar hamda o‘zaro bir-birlari bilan aloqalarida vujudga keladigan iqtisodiy munosabatlarni tadqiq etib, bizni o‘rab turgan olam to‘g‘risidagi fikrlarimizni kengaytirish “Iqtisodiyot nazariyasi” fanining qanday vazifasiga kiradi?", opts: ["Bilish (nazariy) vazifasi", "Amaliy vazifasi", "Prognozlash vazifasi", "Uslubiy vazifasi"], ans: 0, exp: "Iqtisodiy jarayonlar mohiyatini ochib berish va dunyoqarashni kengaytirish fanning bilish vazifasidir." },
-      { id: 19, q: "K.Menger, F.Vizer, Bem-Baverk kabi Avstriya iqtisodiy maktabining namoyandalari qaysi iqtisodiy ta’limot vakillari bo‘lib hisoblanishadi?", opts: ["Merkantilizm", "Marjinalizm", "Fiziokratizm", "Keynschilik"], ans: 1, exp: "Ular me’yoriy (qo‘shilgan) naflilik nazariyasiga asoslangan marjinalizm ta’limoti vakillaridir." },
-      { id: 20, q: "... – iqtisodiy hayotning turli tomonlari, iqtisodiy hodisa va jarayonlar o‘rtasidagi doimiy, takrorlanib turadigan, barqaror sabab-oqibat aloqalarini, ularning o‘zaro bog‘liqligini ifodalaydi.", opts: ["Iqtisodiy kategoriya", "Iqtisodiy siyosat", "Iqtisodiy qonun", "Iqtisodiy tizim"], ans: 2, exp: "Iqtisodiy hodisalar o‘rtasidagi barqaror, takrorlanuvchi sabab-oqibat bog‘liqligi iqtisodiy qonundir." },
-      { id: 21, q: "Doimo takrorlanib turadigan, iqtisodiy jarayonlar va real hodisalarning ayrim tomonlarini ifoda etuvchi ilmiy-nazariy tushuncha nima deb ataladi?", opts: ["Iqtisodiy qonun", "Iqtisodiy tamoyil", "Iqtisodiy model", "Iqtisodiy kategoriya"], ans: 3, exp: "Iqtisodiy munosabatlarning muhim tomonlarini umumlashtiruvchi ilmiy tushuncha iqtisodiy kategoriyadir." },
-      { id: 22, q: "Ehtiyojlarning o‘sib borish qonuni iqtisodiy qonunlarning qanday turiga kiradi?", opts: ["Umumiy iqtisodiy qonunlar", "Maxsus iqtisodiy qonunlar", "Oraliq iqtisodiy qonunlar", "Davriy qonunlar"], ans: 0, exp: "Ehtiyojlarning yuksalib borish qonuni insoniyat taraqqiyotining barcha bosqichlarida amal qiladi." },
-      { id: 23, q: "Iqtisodiy hodisa va jarayonlar o‘rtasidagi doimiy, takrorlanib turadigan, barqaror sabab-oqibat aloqalarini ifodalovchi tushuncha – bu:", opts: ["Iqtisodiy kategoriya", "Iqtisodiy qonun", "Iqtisodiy gipoteza", "Iqtisodiy islohot"], ans: 1, exp: "Barqaror va takrorlanuvchi sabab-oqibat aloqalari iqtisodiy qonunni tashkil etadi." },
-      { id: 24, q: "Kishilik jamiyati rivojlanishining barcha bosqichlarida amal qiladigan qonunlar qanday iqtisodiy qonunlar deb ataladi?", opts: ["Maxsus qonunlar", "Xususiy qonunlar", "Umumiy iqtisodiy qonunlar", "Tarixiy qonunlar"], ans: 2, exp: "Barcha ijtimoiy-iqtisodiy davrlarda amal qiluvchi qonunlar umumiy iqtisodiy qonunlar deyiladi." },
-      { id: 25, q: "Talab va taklif qonuni iqtisodiy qonunlarning qanday turiga kiradi?", opts: ["Umumiy iqtisodiy qonunlar", "Tabiiy qonunlar", "Texnologik qonunlar", "Oraliq (umumtizimli) iqtisodiy qonunlar"], ans: 3, exp: "Talab va taklif qonuni tovar-pul munosabatlari mavjud bo‘lgan bir necha tizimlarda amal qiluvchi oraliq qonundir." },
-      { id: 26, q: "Fikrning umumiy faktlardan xususiy faktlarga tomon harakati usuli – bu:", opts: ["Deduksiya", "Induksiya", "Sintez", "Abstraksiya"], ans: 0, exp: "Umumiy qoidalardan xususiy xulosalar chiqarish usuli deduksiya deb ataladi." },
-      { id: 27, q: "Fikrning xususiy faktlardan umumiy faktlarga qarab harakati usuli – bu:", opts: ["Deduksiya", "Induksiya", "Tahlil", "Taqqoslash"], ans: 1, exp: "Alohida faktlarni o‘rganish asosida umumiy xulosa chiqarish usuli induksiyadir." },
-      { id: 28, q: "O‘rganilgan qismlardan olingan xulosa va natijalarni bir butun yaxlit jarayon deb qarab umumiy xulosa chiqarish usuli – bu:", opts: ["Analiz", "Deduksiya", "Sintez", "Abstraksiya"], ans: 2, exp: "Alohida qismlarni bir butunlikda birlashtirib xulosa chiqarish usuli sintez deyiladi." },
-      { id: 29, q: "Tahlil paytida ikkinchi darajali narsalarni fikrdan chetlashtirib, o‘rganilayotgan jarayonning asl mohiyatiga e’tiborni qaratish usuli – bu:", opts: ["Induksiya", "Sintez", "Eksperiment", "Ilmiy abstraksiya"], ans: 3, exp: "Ikkinchi darajali belgilardan chetlashib, hodisaning tub mohiyatini ajratib olish ilmiy abstraksiyadir." },
-      { id: 30, q: "... – inson uning yordamida tabiatga, mehnat predmetlariga ta’sir qiladigan vositalar", opts: ["Mehnat qurollari (vositalari)", "Mehnat predmetlari", "Tayyor mahsulotlar", "Iste’mol buyumlari"], ans: 0, exp: "Mashina, stanok, asbob-uskunalar inson mehnat predmetlariga ta’sir etadigan mehnat vositalaridir." },
-      { id: 31, q: "Bevosita mehnat ta’sir qiladigan, ya’ni mahsulot tayyorlanadigan narsalar nima deb ataladi?", opts: ["Mehnat vositalari", "Mehnat predmetlari", "Ishlab chiqarish qurollari", "Asosiy fondlar"], ans: 1, exp: "Xomashyo, materiallar, yer kabi mehnat ta’sir etadigan obyektlar mehnat predmetlari deyiladi." },
-      { id: 32, q: "Ishlab chiqarish omillari nima?", opts: ["Faqat pul mablag‘lari", "Faqat tayyor tovarlar", "Ishlab chiqarish jarayonida qatnashuvchi resurslar: yer, mehnat, kapital, tadbirkorlik qobiliyati", "Faqat tabiiy boyliklar"], ans: 2, exp: "Iqtisodiy nazariyada 4 ta asosiy ishlab chiqarish omili ajratiladi: yer, mehnat, kapital va tadbirkorlik." },
-      { id: 33, q: "Odatda ishchi kuchi resurslari tarkibiga kimlar kiritiladi?", opts: ["Faqat nafaqaxo‘rlar", "Maktabgacha yoshdagi bolalar", "Mamlakatning barcha aholisi", "Mehnatga layoqatli yoshdagi mehnatga qobiliyatli aholi"], ans: 3, exp: "Mehnat resurslari mehnatga layoqatli yoshdagi mehnatga qobiliyatli aholidan tashkil topadi." },
-      { id: 34, q: "Huquqiy maslahatlar berish, o‘qitish, malaka oshirish ishlab chiqarishning qaysi sohasiga kiradi?", opts: ["Nomoddiy ishlab chiqarish (xizmat ko‘rsatish) sohasi", "Moddiy ishlab chiqarish sohasi", "Qazib olish sanoati", "Qishloq xo‘jaligi"], ans: 0, exp: "Ta’lim, huquqiy va konsalting xizmatlari nomoddiy ishlab chiqarish sohasiga mansub." },
-      { id: 35, q: "Musiqa asarlari, badiiy va ilmiy asarlarni yaratish, ixtiro va kashfiyotlar qilish ishlab chiqarishning qaysi sohasiga kiradi?", opts: ["Moddiy ishlab chiqarish sohasi", "Nomoddiy (ma’naviy) ishlab chiqarish sohasi", "Chakana savdo sohasi", "Qurilish sohasi"], ans: 1, exp: "Ilmiy kashfiyotlar, san’at va adabiyot asarlari yaratish nomoddiy ishlab chiqarishdir." },
-      { id: 36, q: "... – bu tugallanmagan ishlab chiqarish, kelgusida yana qayta ishlov berilishi zarur bo‘lgan yoki qayta sotish uchun mo‘ljallangan tovar va xizmatlardir.", opts: ["Pirovard mahsulot", "Zaruriy mahsulot", "Oraliq mahsulot", "Qo‘shimcha mahsulot"], ans: 2, exp: "Keyingi ishlab chiqarish bosqichlarida qayta ishlanadigan xomashyo va yarim tayyor mahsulotlar oraliq mahsulotdir." },
-      { id: 37, q: "Ishchi va xizmatchilar ish vaqtining bir qismi bo‘lgan zaruriy ish vaqtida zaruriy mehnat bilan yaratilgan, ishchi kuchini normal holatda saqlash va qayta tiklash uchun zarur bo‘lgan mahsulot nima deb ataladi?", opts: ["Qo‘shimcha mahsulot", "Oraliq mahsulot", "Sof foyda", "Zaruriy mahsulot"], ans: 3, exp: "Ishchi kuchini takror ishlab chiqarish (yashash va tiklanish) uchun sarflanadigan mahsulot zaruriy mahsulotdir." },
-      { id: 38, q: "Ishlab chiqarish jarayoni yakunlangan, shaxsiy va unumli iste’mol qilishga tayyor bo‘lgan mahsulotlar …", opts: ["Pirovard mahsulot", "Yarim tayyor mahsulot", "Xomashyo", "Oraliq mahsulot"], ans: 0, exp: "Ishlab chiqarish sikli to‘liq tugallangan tayyor mahsulot pirovard mahsulot deyiladi." },
-      { id: 39, q: "Pirovard mahsulot tushunchasi:", opts: ["Qayta ishlashga mo‘ljallangan xomashyo", "Ishlab chiqarish jarayoni yakunlangan, qayta ishlanmaydigan va bevosita iste’molga tayyor mahsulot", "Tugallanmagan qurilish obyektlari", "Faqat eksport tovarlari"], ans: 1, exp: "Pirovard mahsulot qayta ishlovga ketmaydi, balki yakuniy iste’mol yoki jamg‘arish uchun ishlatiladi." },
-      { id: 40, q: "Sof mahsulotning zaruriy mahsulotdan ortiqcha qismi, ya’ni qo‘shimcha ish vaqtida xodimlarning qo‘shimcha mehnati bilan yaratilgan qismi ... deyiladi.", opts: ["Oraliq mahsulot", "Zaruriy mahsulot", "Qo‘shimcha mahsulot", "Amortizatsiya"], ans: 2, exp: "Zaruriy mahsulotdan ortiqcha yaratilgan qiymat va mahsulot qo‘shimcha mahsulot hisoblanadi." },
-      { id: 41, q: "Ishlab chiqarishning iqtisodiy samaradorligi qanday aniqlanadi?", opts: ["Ishchilar sonini oshirish bilan", "Xarajatlar yig‘indisi bilan", "Narxni ko‘tarish bilan", "Olingan natija (samara)ning sarflangan xarajatlarga nisbati bilan"], ans: 3, exp: "Iqtisodiy samaradorlik = Olingan natija (mahsulot/foyda) ÷ Sarflangan xarajatlar (resurslar)." },
-      { id: 42, q: "Mehnat unumdorligi qanday aniqlanadi?", opts: ["Ishlab chiqarilgan mahsulot hajmining sarflangan ish vaqtiga nisbati bilan", "Ish haqi miqdori bilan", "Xomashyo sarfi bilan", "Korxonalar soni bilan"], ans: 0, exp: "Mehnat unumdorligi = Mahsulot hajmi ÷ Sarflangan ish vaqti (yoki xodimlar soni)." },
-      { id: 43, q: "Bir xil ishni yoki xizmat vazifasini bajaruvchi xodimlarning eng oddiy shaklidagi uyushishi, birgalashib ma’lum tartib va reja asosida ishlaydigan kishilar guruhi nima deb ataladi?", opts: ["Manufaktura", "Oddiy kooperatsiya", "Monopoliya", "Konsern"], ans: 1, exp: "Bir xil turdagi mehnatni birgalikda bajarish uchun birlashish oddiy kooperatsiya deyiladi." },
-      { id: 44, q: "... – bu mehnat taqsimotiga asoslangan, lekin mashina hali mavjud bo‘lmagan sharoitdagi kooperatsiyadir.", opts: ["Oddiy kooperatsiya", "Fabrika", "Manufaktura", "Korporatsiya"], ans: 2, exp: "Manufaktura — qo‘l mehnati va ichki mehnat taqsimotiga asoslangan yirik ishlab chiqarish shakli." },
-      { id: 45, q: "Urf-odatlar, udumlarga, an’analarga asoslangan iqtisodiy jarayonlar orqali amal qiladigan iqtisodiy tizimni aniqlang?", opts: ["Bozor iqtisodiyoti", "Ma’muriy-buyruqbozlik tizimi", "Aralash iqtisodiyot", "An’anaviy iqtisodiyot"], ans: 3, exp: "An’anaviy iqtisodiy tizimda ishlab chiqarish va taqsimot avloddan-avlodga o‘tuvchi urf-odatlarga tayanadi." },
-      { id: 46, q: "Mol-mulkni sotish, meros qoldirish, hadya qilish, ijaraga berish kabi holatlarni erkin tanlash mulkchilik munosabatlarining qaysi jihatini tashkil etadi?", opts: ["Mulkni tasarruf etish", "Mulkdan foydalanish", "Iste’mol qilish", "Saqlash"], ans: 0, exp: "Mulk taqdirini hal qilish (sotish, hadya, meros, ijara) tasarruf etish huquqidir." },
-      { id: 47, q: "Mol-mulkning iqtisodiy faoliyatda ishlatilishi yoki ijtimoiy hayotda qo‘llanilishi, ya’ni uning nafli jihatlarining bevosita iste’mol qilinishi mulkchilik munosabatlarining qaysi jihatiga kiradi?", opts: ["Egalik qilish", "Mulkdan foydalanish", "Mulkni tasarruf etish", "Sotish"], ans: 1, exp: "Mol-mulkdan amalda nafli xususiyatlarini chiqarib olish mulkdan foydalanishdir." },
-      { id: 48, q: "Ayrim sohibkorlarga qarashli bo‘lib, yollanma mehnatga asoslangan holda foyda olishga qaratilgan mulk mulkchilikning qanday shakliga kiradi?", opts: ["Davlat mulki", "Jamoa mulki", "Xususiy mulk", "Munitsipal mulk"], ans: 2, exp: "Alohida shaxslarga tegishli bo‘lib, daromad/foyda olishga qaratilgan mulk xususiy mulkdir." },
-      { id: 49, q: "Muayyan maqsad yo‘lida turli ko‘rinishdagi jamoalarga birlashgan kishilar tomonidan birgalikda o‘zlashtiriluvchi vosita va ne’matlar qanday mulk shakliga kiradi?", opts: ["Davlat mulki", "Shaxsiy mulk", "Xorijiy mulk", "Jamoa mulki"], ans: 3, exp: "Kooperativ, shirkat, aksiyadorlik jamiyati a’zolarining birgalikdagi mulki jamoa mulkidir." },
-      { id: 50, q: "Davlat mulkini xususiylashtirish qanday tartibda o‘tkazilishi kerak?", opts: ["Qonun hujjatlarida belgilangan tartibda va bosqichma-bosqich, haq evaziga", "Yashirin va tekinga tarqatish yo‘li bilan", "Majburiy musodara qilish yo‘li bilan", "Hech qanday qoidasiz"], ans: 0, exp: "O‘zbekistonda xususiylashtirish qonunchilik asosida, oshkora va haq evaziga bosqichma-bosqich o‘tkaziladi." },
-      { id: 51, q: "Mulkdorlar sinfi qachon vujudga keladi?", opts: ["Narxlar oshganda", "Mulkni davlat tasarrufidan chiqarish va xususiylashtirish natijasida", "Soliqlar ko‘payganda", "Import to‘xtatilganda"], ans: 1, exp: "Xususiylashtirish va tadbirkorlik rivoji natijasida jamiyatda haqiqiy mulkdorlar qatlami shakllanadi." },
-      { id: 52, q: "O‘zbekistonda mulkni davlat tasarrufidan chiqarish va xususiylashtirish jarayonini amalga oshirish 1-bosqichi nechanchi yillarni o‘z ichiga oladi?", opts: ["1994–1995 yillar", "1996–1998 yillar", "1992–1993 yillar", "2000–2005 yillar"], ans: 2, exp: "1992–1993-yillar O‘zbekistonda kichik xususiylashtirishni o‘z ichiga olgan 1-bosqich hisoblanadi." },
-      { id: 53, q: "O‘zbekistonda xususiylashtirishning nechanchi bosqichida umumiy uy-joy fondini, savdo, mahalliy sanoat, xizmat ko‘rsatish korxonalarini, qishloq xo‘jalik mahsulotlarini qayta ishlash tizimi korxonalarini xususiylashtirish amalga oshirildi?", opts: ["2-bosqichida", "3-bosqichida", "4-bosqichida", "1-bosqichida (kichik xususiylashtirish)"], ans: 3, exp: "Uy-joy fondi, savdo va maishiy xizmat obyektlari 1-bosqichda (1992–1993) xususiylashtirilgan." },
-      { id: 54, q: "Xususiylashtirishning usullari to‘g‘ri ko‘rsatilgan javobni aniqlang?", opts: ["Davlat korxonasini aksiyadorlik jamiyatiga aylantirish, sotish, ijaraga berib keyinchalik sotib olish", "Faqat musodara qilish", "Faqat davlat byudjetiga o‘tkazish", "Milliy valyutani almashtirish"], ans: 0, exp: "Aksiyalashtirish, tanlov/auksionda sotish hamda ijaraga berib sotib olish xususiylashtirish usullaridir." },
-      { id: 55, q: "Respublikamizda ko‘p ukladli iqtisodiyotni vujudga keltirishda ustuvorlik nimalarga beriladi?", opts: ["Faqat davlat monopoliyasiga", "Xususiy mulk va tadbirkorlikni rivojlantirishga", "Tashqi qarzga", "Natural xo‘jalikka"], ans: 1, exp: "Ko‘p ukladli iqtisodiyotda xususiy mulk va kichik biznesni qo‘llab-quvvatlash ustuvor hisoblanadi." },
-      { id: 56, q: "Mahsulotlar ishlab chiqaruvchining o‘z ehtiyojlarini qondirish, ichki xo‘jalik ehtiyojlari uchun mo‘ljallagan ishlab chiqarish qanday ishlab chiqarish deb yuritiladi?", opts: ["Tovar ishlab chiqarish", "Bozor xo‘jaligi", "Natural ishlab chiqarish", "Korporativ ishlab chiqarish"], ans: 2, exp: "Mahsulot bozorga emas, balki ishlab chiqaruvchining o‘z iste’moli uchun yaratilsa, bu natural xo‘jalikdir." },
-      { id: 57, q: "Mahsulotlarni o‘z iste’moli uchun emas, balki bozorda sotish, ayirboshlash uchun va boshqalarning ehtiyojini qondirish maqsadida ishlab chiqarish qanday ishlab chiqarish deb yuritiladi?", opts: ["Natural xo‘jalik", "Uy xo‘jaligi", "Yordamchi xo‘jalik", "Tovar ishlab chiqarish"], ans: 3, exp: "Bozorda sotish va ayirboshlash maqsadida mahsulot yaratish tovar ishlab chiqarish deyiladi." },
-      { id: 58, q: "Tovar xo‘jaligining vujudga kelishi va amal qilinishining ijtimoiy-iqtisodiy asoslari hamda shart-sharoitlari nimalardan iborat?", opts: ["Ijtimoiy mehnat taqsimoti va mulkdorlarning iqtisodiy jihatdan alohidalashuvi", "Faqat pulning paydo bo‘lishi", "Davlat buyurtmasi", "Tashqi savdo cheklovi"], ans: 0, exp: "Tovar xo‘jaligi uchun ikki asosiy shart zarur: ijtimoiy mehnat taqsimoti va iqtisodiy alohidalashuv." },
-      { id: 59, q: "Ijtimoiy zaruriy naflilik – ...", opts: ["Tovarning og‘irligi", "Tovarning alohida shaxs emas, balki butun jamiyat ehtiyojini qondira olish xususiyati", "Tovarning tannarxi", "Soliq stavkasi"], ans: 1, exp: "Tovarning boshqalar (jamiyat) uchun foydali bo‘lishi ijtimoiy zaruriy naflilikdir." },
-      { id: 60, q: "Tovar qanday xususiyatlarga ega?", opts: ["Faqat narx va vazn", "Faqat shakl va rang", "Iste’mol qiymati (naflilik) va almashuv qiymati (qiymat)", "Faqat xarajat va soliq"], ans: 2, exp: "Har bir tovar ikki xususiyatga ega: iste’mol qiymati (naflilik) va qiymat (almashuv qiymati)." },
-      { id: 61, q: "Tovar qiymati qanday mehnat sarflarini ifodalaydi?", opts: ["Individual ortiqcha sarflarni", "Faqat aqliy mehnatni", "Faqat qo‘l mehnatini", "Ijtimoiy zaruriy mehnat sarflarini"], ans: 3, exp: "Tovar qiymati o‘rtacha ishlab chiqarish sharoitidagi ijtimoiy zaruriy mehnat sarflari bilan belgilanadi." },
-      { id: 62, q: "Tovar narxining ijtimoiy qiymatidan chetga chiqish shart-sharoitlarida, agar talab taklifdan kichik bo‘lsa, narx va qiymat miqdori qanday o‘zgaradi?", opts: ["Narx qiymatdan pasayadi, qiymat esa o‘zgarmaydi", "Narx qiymatdan yuqori ko‘tariladi", "Qiymat kamayadi, narx oshadi", "Ikkalasi ham ikki baravar oshadi"], ans: 0, exp: "Talab taklifdan kam bo‘lganda (ortiqcha tovar), raqobat natijasida narx qiymatdan pastga tushadi." },
-      { id: 63, q: "Tovar narxining ijtimoiy qiymatidan chetga chiqish shart-sharoitlarida, agar talab taklifga teng bo‘lsa, narx va qiymat miqdori qanday o‘zgaradi?", opts: ["Narx keskin tushadi", "Narx qiymatga tenglashadi", "Qiymat nolga tenglashadi", "Narx qiymatdan ikki baravar oshadi"], ans: 1, exp: "Talab va taklif muvozanatga kelganda bozor narxi tovar qiymatiga mos keladi." },
-      { id: 64, q: "Muomaladagi pul miqdori, tovar narxlari darajasi hamda pullarning qiymati o‘rtasidagi o‘zaro bog‘liqlikni izohlashga asoslangan iqtisodiy ta’limot pulning qanday nazariyasi hisoblanadi?", opts: ["Pulning metallistik nazariyasi", "Pulning nominalistik nazariyasi", "Pulning miqdoriy nazariyasi", "Keynschilik nazariyasi"], ans: 2, exp: "Pul massasi bilan narxlar darajasi o‘rtasidagi bog‘liqlikni pulning miqdoriy nazariyasi tushuntiradi." },
-      { id: 65, q: "Pul iqtisodiyotda qanday vazifalarni bajaradi?", opts: ["Faqat kredit berish", "Faqat soliq yig‘ish", "Faqat ishlab chiqarish", "Qiymat o‘lchovi, muomala vositasi, jamg‘arma vositasi, to‘lov vositasi, jahon puli"], ans: 3, exp: "Pul iqtisodiyotda 5 ta asosiy funksiyani bajaradi." },
-      { id: 66, q: "Pulning qaysi vazifasi pulning muomaladan chiqishi bilan bog‘liq?", opts: ["Jamg‘arma (boylik to‘plash) vositasi", "Muomala vositasi", "Qiymat o‘lchovi", "To‘lov vositasi"], ans: 0, exp: "Pul muomaladan olib qo‘yilib, xazina/jamg‘arma sifatida saqlanganda jamg‘arma vazifasini bajaradi." },
-      { id: 67, q: "O‘zbekiston Respublikasining milliy valyutasi – «so‘m» qachondan muomalaga kiritilgan?", opts: ["1991 yil 1 sentabrdan", "1994 yil 1 iyuldan", "1993 yil 15 noyabrdan", "1992 yil 8 dekabrdan"], ans: 1, exp: "O‘zbekiston Respublikasi milliy valyutasi «so‘m» 1994-yil 1-iyuldan muomalaga kiritilgan." },
-      { id: 68, q: "Tovar qiymati qanday mehnat sarflarini ifodalaydi?", opts: ["Individual mehnat sarflarini", "Jismoniy mehnatni", "Ijtimoiy zaruriy ish vaqti (mehnat) sarflarini", "Boshqaruv xarajatlarini"], ans: 2, exp: "Tovar qiymati jamiyat uchun zarur bo‘lgan o‘rtacha mehnat sarflarini ifodalaydi." },
-      { id: 69, q: "Pulning qaysi vazifasi narxning shakllanishi bilan bog‘liq?", opts: ["Jamg‘arma vositasi", "Jahon pullari", "To‘lov vositasi", "Qiymat o‘lchovi vazifasi"], ans: 3, exp: "Tovar qiymatini pulda o‘lchash orqali uning narxi shakllanadi — bu qiymat o‘lchovi vazifasidir." },
-      { id: 70, q: "Hozirgi zamon bozor xo‘jaligi iqtisodiyotning qanday sektoriga asoslanadi?", opts: ["Xususiy va davlat sektorlari uyg‘unligiga (aralash iqtisodiyotga)", "Faqat davlat sektoriga", "Faqat kooperativ sektorga", "Faqat xorijiy sektorga"], ans: 0, exp: "Zamonaviy bozor xo‘jaligi xususiy sektor ustunligi va davlat tartibga solishi uyg‘unlashgan aralash iqtisodiyotdir." },
-      { id: 71, q: "Quyidagilardan qaysi biri bozor iqtisodiyotining salbiy jihatlariga kirmaydi?", opts: ["Daromadlar tabaqalanishi", "Resurslarni tejash va yangi texnologiyalarni joriy etishga undashi", "Ishsizlik xavfi", "Siklik tebranishlar"], ans: 1, exp: "Resurslarni tejash va texnologik taraqqiyotni rag‘batlantirish bozor iqtisodiyotining ijobiy jihatidir." },
-      { id: 72, q: "Bozor takror ishlab chiqarishning qaysi fazasini o‘z ichiga oladi?", opts: ["Faqat ishlab chiqarishni", "Faqat iste’molni", "Ayirboshlash (almashuv) fazasini", "Faqat jamg‘arishni"], ans: 2, exp: "Tor ma’noda bozor takror ishlab chiqarishning ayirboshlash fazasini qamrab oladi." },
-      { id: 73, q: "Bozor iqtisodiyoti takror ishlab chiqarishning qaysi fazalarini o‘z ichiga oladi?", opts: ["Faqat savdo va reklama", "Faqat moliya va kredit", "Faqat eksport va import", "Ishlab chiqarish, taqsimlash, ayirboshlash va iste’mol fazalarini"], ans: 3, exp: "Keng ma’noda bozor iqtisodiyoti takror ishlab chiqarishning barcha 4 fazasini bog‘laydi." },
-      { id: 74, q: "Quyidagilardan qaysi biri bozor ob’yektiga kirmaydi?", opts: ["Uy xo‘jaliklari, firmalar va davlat (ular bozor subyektlari)", "Iste’mol tovarlari", "Qimmatli qog‘ozlar", "Ishchi kuchi"], ans: 0, exp: "Uy xo‘jaliklari, firmalar va davlat bozor obyekti emas, balki bozor subyektlaridir." },
-      { id: 75, q: "Quyidagilardan qaysi biri bozor sub’yektiga kiradi?", opts: ["Tovar va xizmatlar", "Uy xo‘jaliklari, tadbirkorlik firmalari, banklar va davlat", "Qimmatli qog‘ozlar", "Axborot resurslari"], ans: 1, exp: "Bozor munosabatlarining faol ishtirokchilari — uy xo‘jaliklari, firmalar, banklar va davlat subyektlardir." },
-      { id: 76, q: "Bozor infratuzilmasi-bu", opts: ["Faqat bozor binosi", "Faqat soliq idorasi", "Bozor munosabatlarini shakllantirish va ularga xizmat ko‘rsatuvchi muassasalar, tashkilotlar majmui", "Faqat transport vositalari"], ans: 2, exp: "Banklar, birjalar, sug‘urta, audit va savdo tashkilotlari majmui bozor infratuzilmasidir." },
-      { id: 77, q: "Ishlab chiqarish vositalari bozori- bu ...", opts: ["Oziq-ovqat bozori", "Valyuta bozori", "Mehnat bozori", "Mashina, asbob-uskuna, xomashyo, yoqilg‘i va materiallar oldi-sotdi qilinadigan bozor"], ans: 3, exp: "Ishlab chiqarish jarayoni uchun zarur bo‘lgan uskuna, xomashyo va materiallar bozori." },
-      { id: 78, q: "Quyidagilardan qaysi biri moliya bozori tarkibiy qismi hisoblanadi?", opts: ["Valyuta bozori, qimmatli qog‘ozlar bozori, ssuda kapitali bozori", "Ko‘chmas mulk bozori", "Oziq-ovqat bozori", "Xomashyo bozori"], ans: 0, exp: "Moliya bozori valyuta, fond (qimmatli qog‘ozlar) va kredit (ssuda kapitali) bozorlaridan iborat." },
-      { id: 79, q: "Quyidagilardan qaysi biri bozor iqtisodiyotining umumiy va muhim belgilari tarkibiga kirmaydi?", opts: ["Erkin narx shakllanishi", "Barcha narxlarning davlat tomonidan qat’iy belgilanishi", "Raqobat muhiti", "Mulk shakllari xilma-xilligi"], ans: 1, exp: "Narxlarning davlat tomonidan qat’iy belgilanishi ma’muriy-buyruqbozlik tizimiga xos." },
-      { id: 80, q: "Bozor iqtisodiyoti sharoitida:", opts: ["Narxlar faqat davlat tomonidan belgilanadi", "Raqobat taqiqlanadi", "Resurslar va mahsulotlar asosan talab va taklif asosida taqsimlanadi", "Faqat davlat mulki mavjud bo‘ladi"], ans: 2, exp: "Bozor mexanizmi resurslarni talab va taklif signallari asosida taqsimlaydi." },
-      { id: 81, q: "Bozor iqtisodiyoti sharoitida:", opts: ["Iste’molchilar tanlovi cheklanadi", "Xususiy mulk bo‘lmaydi", "Foyda olish taqiqlanadi", "Tadbirkorlik va tanlov erkinligi ta’minlanadi"], ans: 3, exp: "Tadbirkorlik erkinligi va iste’molchi tanlovi bozor iqtisodiyotining asosiy tayanchidir." },
-      { id: 82, q: "Bozor kon’yunkturasi deganda:", opts: ["Muayyan davrda bozorda vujudga kelgan talab va taklif nisbati, narx darajasi va sotish sharoitlari tushuniladi", "Davlat byudjeti kamomadi", "Soliq stavkasi", "Ishsizlik nafaqasi"], ans: 0, exp: "Bozor konyunkturasi — muayyan paytdagi talab, taklif, narx va raqobat holatining aniq manzarasi." },
-      { id: 83, q: "Oligopolistik bozorda:", opts: ["Yagona sotuvchi bo‘ladi", "Tarmoqda bir nechta yirik ishlab chiqaruvchi firmalar hukmronlik qiladi", "Minglab mayda sotuvchi bo‘ladi", "Raqobat mutlaqo yo‘q"], ans: 1, exp: "Oligopoliya — tarmoqda 2 tadan bir nechtagacha yirik firmalar hukmronlik qiladigan bozor." },
-      { id: 84, q: "Bozor regulyatori amal qilishi uchun:", opts: ["Narxlarni muzlatish kerak", "Monopoliyani kuchaytirish kerak", "Erkin narx shakllanishi va raqobat muhiti mavjud bo‘lishi zarur", "Importni yopish kerak"], ans: 2, exp: "Bozorning o‘zini-o‘zi tartibga solishi uchun erkin narx va raqobat muhiti shart." },
-      { id: 85, q: "Quyidagilardan qaysi biri aqliy mehnat mahsuli bo‘lgan intellektual tovarlar bozorining ayriboshlash ob’yekti hisoblanmaydi?", opts: ["Patent va litsenziyalar", "Dasturiy ta’minot", "Ilmiy ishlanmalar", "Xomashyo va sanoat uskunalari"], ans: 3, exp: "Xomashyo va sanoat uskunalari moddiy ishlab chiqarish vositalari bozoriga kiradi." },
-      { id: 86, q: "Quyidagilardan qaysi biri moliya bozori tarkibiy qismiga kirmaydi?", opts: ["Iste’mol tovarlari bozori", "Valyuta bozori", "Fond birjasi", "Kredit bozori"], ans: 0, exp: "Iste’mol tovarlari bozori tovar bozori tarkibiga kiradi, moliya bozoriga emas." },
-      { id: 87, q: "Bozorni tartibga solish mexanizmi:", opts: ["Faqat ma’muriy buyruqlar", "Talab, taklif, narx va raqobatning o‘zaro ta’siriga asoslanadi", "Faqat narx nazorati", "Faqat tashqi savdo"], ans: 1, exp: "Bozor mexanizmi talab, taklif, narx va raqobatning o‘zaro uyg‘un harakatidan iborat." },
-      { id: 88, q: "Bozorning vujudga kelishi:", opts: ["Davlat qarori bilan", "Banklar ochilishi bilan", "Ijtimoiy mehnat taqsimoti va tovar ishlab chiqarishning rivojlanishi bilan bog‘liq", "Soliqlar joriy etilishi bilan"], ans: 2, exp: "Ijtimoiy mehnat taqsimoti va ayirboshlash ehtiyoji bozorni vujudga keltirgan." },
-      { id: 89, q: "Qiymatning mehnat nazariyasi asoschilari kimlar?", opts: ["J. Keyns, M. Fridmen", "K. Menger, F. Vizer", "T. Veblen, J. Kommons", "Uilyam Petti, Adam Smit, David Rikardo"], ans: 3, exp: "Tovar qiymati mehnat sarflari bilan belgilanishi nazariyasini U. Petti, A. Smit va D. Rikardo yaratgan." },
-      { id: 90, q: "Mehnat unumdorligi o‘ssa, u holda", opts: ["Vaqt birligida yaratilgan mahsulot hajmi ortadi va mahsulot birligining qiymati pasayadi", "Mahsulot tannarxi oshadi", "Ishlab chiqarish qisqaradi", "Sifat yomonlashadi"], ans: 0, exp: "Mehnat unumdorligi oshganda bir birlik mahsulotga kamroq vaqt sarflanadi va uning qiymati kamayadi." },
-      { id: 91, q: "Bozor - bu... majmui bo‘lib, ularning munosabatlari natijasida tovarlarning sotish va sotib olish imkoniyati tug‘iladi:", opts: ["Faqat do‘konlar", "Sotuvchilar va xaridorlar o‘rtasidagi iqtisodiy munosabatlar", "Faqat banklar", "Soliq organlari"], ans: 1, exp: "Bozor — sotuvchilar va xaridorlarni uchrashtiruvchi iqtisodiy munosabatlar majmui." },
-      { id: 92, q: "Bozorni tartibga solish mexanizmi:", opts: ["Faqat jarimalar tizimi", "Faqat kvotalar", "Narx, talab, taklif va raqobat vositasida o‘z-o‘zini tartibga solish tizimi", "Faqat bojxona bojlari"], ans: 2, exp: "Narx, talab, taklif va raqobat bozorning asosiy tartibga soluvchi dastaklaridir." },
-      { id: 93, q: "Bozor sub’yekti:", opts: ["Faqat tayyor mahsulotlar", "Faqat tabiiy resurslar", "Faqat qimmatli qog‘ozlar", "Bozor munosabatlarida qatnashuvchi jismoniy va yuridik shaxslar (uy xo‘jaligi, firma, davlat)"], ans: 3, exp: "Bozorda oldi-sotdi bitimlarini amalga oshiruvchi shaxslar va tashkilotlar bozor subyektlaridir." },
-      { id: 94, q: "Bozor infratuzilmasi- bu …", opts: ["Bozor aloqalarini o‘rnatish va samarali yuritishga xizmat qiluvchi muassasalar tizimi", "Faqat savdo rastalari", "Faqat ishlab chiqarish sexlari", "Faqat transport yo‘llari"], ans: 0, exp: "Bozor subyektlariga xizmat ko‘rsatuvchi tashkilot va muassasalar tizimi bozor infratuzilmasidir." },
-      { id: 95, q: "Hududiy jihatdan olib qaralganda Toshkent bozori, London bozori, Nyu-York bozori va boshqalar qanday bozor turiga kiradi?", opts: ["Milliy bozor", "Mahalliy (shahar/ichki) bozor", "Jahon bozori", "Mintaqalararo bozor"], ans: 1, exp: "Alohida shahar yoki tuman doirasidagi bozor mahalliy bozor deyiladi." },
-      { id: 96, q: "Hududiy jihatdan olib qaralganda O‘zbekiston bozori, Rossiya bozori, Ukraina bozori va boshqalar qanday bozor turiga kiradi?", opts: ["Mahalliy bozor", "Jahon bozori", "Milliy bozor", "Qit’a bozori"], ans: 2, exp: "Alohida mamlakat hududi doirasidagi bozor milliy bozor hisoblanadi." },
-      { id: 97, q: "Hududiy jihatdan olib qaralganda Osiyo bozori va G‘arbiy Yevropa bozori qanday bozor turiga kiradi?", opts: ["Mahalliy bozor", "Milliy bozor", "Ichki bozor", "Mintaqaviy (hududiy) bozor"], ans: 3, exp: "Bir necha davlatlarni birlashtiruvchi yirik geografik hudud bozori mintaqaviy bozordir." },
-      { id: 98, q: "Aqliy mehnat mahsuli bo‘lgan tovarlar oldi-sotdi qilinadigan bozor nima deb ataladi?", opts: ["Intellektual tovarlar bozori", "Xomashyo bozori", "Mehnat bozori", "Moliya bozori"], ans: 0, exp: "Ixtirolar, patentlar, dasturlar va san’at asarlari intellektual tovarlar bozorida sotiladi." },
-      { id: 99, q: "Mashina, asbob-uskuna, xomashyo, yoqilg‘i va materiallar oldi-sotdi qilinadigan bozor nima deb ataladi?", opts: ["Iste’mol tovarlari bozori", "Ishlab chiqarish vositalari bozori", "Fond bozori", "Valyuta bozori"], ans: 1, exp: "Korxonalar uchun zarur texnika va xomashyolar ishlab chiqarish vositalari bozorida sotiladi." },
-      { id: 100, q: "Aksiya, obligatsiya, veksel, chek, depozit kabilarning oldi-sotdi qilinadigan bozori nima deb ataladi?", opts: ["Tovar birjasi", "Mehnat bozori", "Qimmatli qog‘ozlar (fond) bozori", "Ko‘chmas mulk bozori"], ans: 2, exp: "Qimmatli qog‘ozlar muomalasi fond (qimmatli qog‘ozlar) bozorida amalga oshiriladi." },
-      { id: 101, q: "Bozor infratuzilmasining moliya-kredit munosabatlariga xizmat qiluvchi muassasalar tarkibiga nimalar kiradi?", opts: ["Tovar birjalari va omborlar", "Maktab va shifoxonalar", "Reklama agentliklari", "Tijorat banklari, sug‘urta kompaniyalari, fond birjalari, moliya uylari"], ans: 3, exp: "Banklar, sug‘urta tashkilotlari va fond birjalari moliya-kredit infratuzilmasidir." },
-      { id: 102, q: "Bozor infratuzilmasining tovar va xizmatlar muomalasiga xizmat qiluvchi muassasalar tarkibiga nimalar kiradi?", opts: ["Tovar birjalari, savdo uylari, auksionlar, omborxona xo‘jaliklari", "Soliq qo‘mitasi", "Pensiya jamg‘armasi", "Poliklinikalar"], ans: 0, exp: "Tovar birjalari, ulgurji/chakana savdo uylari va auksionlar tovar muomalasiga xizmat qiladi." },
-      { id: 103, q: "Bozor infratuzilmasining ijtimoiy sohaga xizmat ko‘rsatuvchi muassasalar tarkibiga nimalar kiradi?", opts: ["Fond birjasi", "Mehnat birjalari, aholini ish bilan ta’minlash markazlari, kadrlar tayyorlash markazlari", "Tijorat banklari", "Bojxona omborlari"], ans: 1, exp: "Bandlik markazlari, mehnat birjalari va kadrlar tayyorlash tizimi ijtimoiy infratuzilmadir." },
-      { id: 104, q: "Bozor infratuzilmasining axborot xizmati idoralari tarkibiga nimalar kiradi?", opts: ["Transport kompaniyalari", "Sug‘urta tashkilotlari", "Konsalting, audit firmalari, reklama agentliklari, axborot-tahlil markazlari", "Savdo markazlari"], ans: 2, exp: "Konsalting, audit, reklama va tahlil markazlari bozor subyektlarini axborot bilan ta’minlaydi." },
-      { id: 105, q: "Milliy valyutalar kurslari bo‘yicha ularning erkin oldi-sotdisi amalga oshiriladigan birja – bu:", opts: ["Fond birjasi", "Tovar birjasi", "Mehnat birjasi", "Valyuta birjasi"], ans: 3, exp: "Xorijiy va milliy valyutalar kursi bo‘yicha savdolar valyuta birjasida o‘tkaziladi." },
-      { id: 106, q: "Qimmatli qog‘ozlar oldi-sotdisi bo‘yicha rasmiy jihatdan tashkil etilgan va muntazam amal qiluvchi bozor shakli birjaning qanday turiga kiradi?", opts: ["Fond birjasi", "Tovar birjasi", "Valyuta birjasi", "Mehnat birjasi"], ans: 0, exp: "Aksiya va obligatsiyalar bilan muntazam savdo qiluvchi rasmiy muassasa fond birjasidir." },
-      { id: 107, q: "Ishchilar va tadbirkorlar o‘rtasidagi ishchi kuchini oldi-sotdi bitimini tuzishda vositachilikni amalga oshiruvchi va ishsizlarni ro‘yxatga oluvchi muassasa birjaning qanday turiga kiradi?", opts: ["Fond birjasi", "Mehnat birjasi", "Tovar birjasi", "Savdo palatasi"], ans: 1, exp: "Ish beruvchilar va ishsizlar o‘rtasida vositachilik qiluvchi muassasa mehnat birjasidir." },
-      { id: 108, q: "Bozor iqtisodiyoti …", opts: ["Rejali boshqaruvga asoslanadi", "Faqat davlat mulkiga tayanadi", "Tovar-pul munosabatlari, xususiy mulk va erkin raqobatga asoslangan iqtisodiy tizim", "Raqobatni inkor etadi"], ans: 2, exp: "Bozor iqtisodiyoti — xususiy mulk, erkin narx va raqobatga tayangan tizimdir." },
-      { id: 109, q: "Quyidagilardan qaysi biri bozor iqtisodiyotining umumiy va muhim belgilari tarkibiga kirmaydi?", opts: ["Tadbirkorlik erkinligi", "Talab va taklif muvozanati", "Raqobat", "Ishlab chiqarishning yagona markazdan rejalashtirilishi"], ans: 3, exp: "Yagona markazdan majburiy rejalashtirish ma’muriy-buyruqbozlik tizimining belgisidir." },
-      { id: 110, q: "Iqtisodiy tizimning qaysi nusxasi (modeli)da xususiy mulkning ustunligi va boshqarishning bozor mexanizmi ta’minlanadi?", opts: ["Erkin bozor iqtisodiyoti (kapitalistik) modelida", "Ma’muriy-buyruqbozlik modeli", "An’anaviy model", "Natural model"], ans: 0, exp: "Erkin bozor modelida xususiy mulk ustuvor bo‘lib, iqtisodiyot bozor mexanizmi orqali boshqariladi." },
-      { id: 111, q: "Kimlar bozor iqtisodiyotining subyektlari bo‘lib hisoblanadi?", opts: ["Faqat vazirliklar", "Uy xo‘jaliklari, tadbirkorlik firmalari (biznes) va davlat", "Faqat xorijiy investorlar", "Faqat bank xodimlari"], ans: 1, exp: "Bozor iqtisodiyotining 3 ta asosiy subyekti: uy xo‘jaliklari, firmalar va davlat." },
-      { id: 112, q: "«Gangituvchi terapiya» yoki «karaxt qilib davolash usuli» - bu", opts: ["Sekin-asta islohot o‘tkazish", "Davlat mulkini saqlab qolish", "Bozor munosabatlariga keskin, bir zumda narxlarni erkinlashtirish orqali o‘tish usuli (\"shok terapiyasi\")", "Narxlarni muzlatish"], ans: 2, exp: "«Shok terapiyasi» narxlar va savdoni bir vaqtning o‘zida keskin erkinlashtirish usulidir." },
-      { id: 113, q: "Bozor iqtisodiyotiga o‘tishning qanday modellari mavjud?", opts: ["Faqat sotsialistik model", "Faqat natural model", "Faqat agrar model", "Rivojlangan mamlakatlar yo‘li, rivojlanayotgan mamlakatlar yo‘li, sobiq sotsialistik mamlakatlar yo‘li, Xitoy modeli"], ans: 3, exp: "Jahon amaliyotida bozor iqtisodiyotiga o‘tishning bir necha tarixiy yo‘llari va modellari mavjud." },
-      { id: 114, q: "Qaysi bozor iqtisodiyoti andozalarida (modelida) ijtimoiy yo‘nalish nihoyatda ustivor hisoblanadi?", opts: ["Shved (Skandinaviya) va Germaniya ijtimoiy bozor xo‘jaligi modelida", "Amerika liberal modelida", "An’anaviy modelda", "Kolonial modelda"], ans: 0, exp: "Shved va nemis modellari kuchli ijtimoiy himoya va daromadlarni qayta taqsimlash bilan ajralib turadi." },
-      { id: 115, q: "Bozor iqtisodiyotiga o‘tishda milliy andozamizning o‘ziga xosligini nimalar belgilaydi?", opts: ["Faqat tashqi qarzlar", "Respublikaning ijtimoiy-iqtisodiy, demografik, tarixiy va milliy xususiyatlari", "Faqat eksport hajmi", "Faqat hudud kattaligi"], ans: 1, exp: "O‘zbekiston modeli xalqimizning tarixiy an’analari, demografik holati va milliy xususiyatlariga tayanadi." },
-      { id: 116, q: "Bozor iqtisodiyotiga o‘tishning \"O‘zbek modeli\" nimaga asoslanadi?", opts: ["“Shok terapiyasi”ga", "Davlatning iqtisodiyotdan to‘liq chetlashishiga", "Mashhur beshta tamoyilga (iqtisodiyotning siyosatdan ustunligi, davlat bosh islohotchi va b.)", "Faqat xomashyo sotishga"], ans: 2, exp: "O‘zbek modeli mashhur 5 ta tamoyil asosida bozor iqtisodiyotiga bosqichma-bosqich o‘tishni nazarda tutadi." },
-      { id: 117, q: "O‘zbekistonda bozor iqtisodiyotiga o‘tish qaysi yo‘l bilan boryapti?", opts: ["“Shok terapiyasi” yo‘li bilan", "Rejali iqtisodiyotga qaytish yo‘li bilan", "Inqilobiy yo‘l bilan", "Evolyutsion (bosqichma-bosqich) islohotlar yo‘li bilan"], ans: 3, exp: "O‘zbekistonda islohotlar sakrashlarsiz, bosqichma-bosqich (evolyutsion) tarzda amalga oshiriladi." },
-      { id: 118, q: "Bozor iqtisodiyotiga o‘tishda islohotlar qachon sezilarli samara beradi?", opts: ["Islohotlar tizimli, huquqiy kafolatlangan va ijtimoiy himoya bilan uyg‘un olib borilganda", "Narxlar sun’iy ushlab turilganda", "Raqobat cheklanganda", "Soliqlar keskin oshirilganda"], ans: 0, exp: "Mustahkam huquqiy baza, tizimli yondashuv va kuchli ijtimoiy himoya islohotlar samarasini ta’minlaydi." },
-      { id: 119, q: "Iqtisodiy islohotlarni amalga oshirishning boshlang‘ich nuqtalaridan biri sifatida bozor iqtisodiyotining qaysi negizini yaratish lozim?", opts: ["Monopoliya negizini", "Ko‘p ukladli iqtisodiyot va xususiy mulkchilik negizini", "Byudjet taqchilligini", "Rejali taqsimotni"], ans: 1, exp: "Bozor munosabatlari uchun avvalo xususiy mulk va ko‘p ukladli iqtisodiyot negizi yaratiladi." },
-      { id: 120, q: "Iqtisodiy islohotlarning birinchi bosqichida mulkchilik to‘g‘risida nima e’tirof etildi?", opts: ["Faqat davlat mulki saqlanishi", "Xususiy mulkni taqiqlash", "Mulk shakllarining xilma-xilligi va ularning teng huquqliligi", "Yerni sotish"], ans: 2, exp: "1-bosqichda barcha mulk shakllarining teng huquqliligi konstitutsiyaviy va qonuniy e’tirof etildi." },
-      { id: 121, q: "Iqtisodiy islohotlarning ikkinchi bosqichidagi asosiy iqtisodiy vazifani aniqlang?", opts: ["Milliy valyutadan voz kechish", "Xususiylashtirishni to‘xtatish", "Tashqi savdoni yopish", "O‘rta va yirik korxonalarni xususiylashtirish, makroiqtisodiy barqarorlikka erishish"], ans: 3, exp: "2-bosqichda o‘rta va yirik korxonalarni xususiylashtirish hamda makroiqtisodiy barqarorlik ustuvor bo‘ldi." },
-      { id: 122, q: "Bozor munosabatlariga o‘tish davrida Respublika iqtisodiyotining negizini qanday mulk tashkil qiladi?", opts: ["Xilma-xil mulk shakllari (ko‘p ukladli mulkchilik)", "Faqat davlat mulki", "Faqat xorijiy mulk", "Faqat shaxsiy tomorqa"], ans: 0, exp: "O‘tish davri iqtisodiyoti ko‘p ukladli (xususiy, jamoa, davlat va aralash) mulkchilikka tayanadi." },
-      { id: 123, q: "Bozor munosabatlariga o‘tish nimalarga olib keladi?", opts: ["Tovar taqchilligi kuchayishiga", "Raqobat muhitining shakllanishi, samaradorlik oshishi va mulkdorlar sinfining paydo bo‘lishiga", "Tadbirkorlik yo‘qolishiga", "Mehnat unumdorligi pasayishiga"], ans: 1, exp: "Bozor islohotlari raqobat muhitini yaratadi, samaradorlikni oshiradi va mulkdorlar sinfini shakllantiradi." },
-      { id: 124, q: "Talab- bu…", opts: ["Ishlab chiqarilgan tovarlar hajmi", "Istalgan xohish-istak", "Iste’molchilarning ma’lum narxda tovar yoki xizmatni sotib olish istagi va to‘lov qobiliyati", "Sotuvchining narx taklifi"], ans: 2, exp: "Talab — bu shunchaki istak emas, balki pul (to‘lov qobiliyati) bilan ta’minlangan ehtiyojdir." },
-      { id: 125, q: "Talab qonuni- bu…", opts: ["Narx oshsa talab ham oshadi", "Narx talabga ta’sir qilmaydi", "Taklif doim o‘zgarmas bo‘ladi", "Boshqa sharoitlar o‘zgarmaganda narx oshishi bilan talab hajmining kamayishi, narx pasayishi bilan ortishi"], ans: 3, exp: "Talab qonuni narx va talab hajmi o‘rtasidagi teskari (manfiy) bog‘liqlikni ifodalaydi." },
-      { id: 126, q: "Agar talab elastikligi 1 dan katta bo‘lsa, bunday elastiklik nima deb nomlanadi?", opts: ["Elastik talab", "Noelastik talab", "Birlik elastiklik", "Mutlaq noelastik talab"], ans: 0, exp: "Ed > 1 bo‘lsa, narx o‘zgarishiga nisbatan talab hajmi kuchliroq o‘zgaradi — bu elastik talab." },
-      { id: 127, q: "Agar talab elastikligi 1 ga teng bo‘lsa bunday elastiklik nima deb nomlanadi?", opts: ["Elastik talab", "Birlik (yagona) elastik talab", "Noelastik talab", "Nol elastiklik"], ans: 1, exp: "Ed = 1 bo‘lganda narx va talab hajmi bir xil foizda o‘zgaradi — bu birlik elastiklikdir." },
-      { id: 128, q: "Bozorda mashinaning narxi 20 foizga oshishi oqibatida unga bo‘lgan talab hajmi 10 foizga kamaysa talab elastikligini toping:", opts: ["2,0", "1,0", "0,5 (noelastik talab)", "0,2"], ans: 2, exp: "Ed = |−10% / +20%| = 0,5. Qiymat 1 dan kichik bo‘lgani uchun talab noelastik." },
-      { id: 129, q: "Taklif qonuni- bu…", opts: ["Narx oshsa taklif kamayadi", "Taklif faqat xaridor daromadiga bog‘liq", "Narx va taklif teskari bog‘liq", "Boshqa sharoitlar o‘zgarmaganda narx oshishi bilan taklif hajmining ortishi, narx pasayishi bilan kamayishi"], ans: 3, exp: "Taklif qonuni narx va taklif hajmi o‘rtasidagi to‘g‘ri (musbat) bog‘liqlikni bildiradi." },
-      { id: 130, q: "Taklifga quyidagi omillar ta’sir etadi:", opts: ["Resurs narxlari, texnologiya, soliq va subsidiyalar, sotuvchilar soni", "Faqat iste’molchi didi", "Faqat aholi soni", "Faqat reklamalar"], ans: 0, exp: "Ishlab chiqarish xarajatlari (resurs narxi), texnologiya va soliqlar taklifning asosiy omillaridir." },
-      { id: 131, q: "Bozor muvozanati- bu...", opts: ["Narxning nolga tengligi", "Talab hajmi va taklif hajmi bir-biriga tenglashgan holat", "Tovar taqchilligi holati", "Ortiqcha ishlab chiqarish holati"], ans: 1, exp: "Qd = Qs bo‘lgan nuqtada bozor muvozanati va muvozanatli narx qaror topadi." },
-      { id: 132, q: "Talab > taklif bo‘lsa:", opts: ["Tovar ortiqchaligi yuz beradi", "Narxlar keskin tushadi", "Bozorda tovar taqchilligi (defitsit) yuzaga keladi va narx ko‘tariladi", "Ishlab chiqarish to‘xtaydi"], ans: 2, exp: "Talab taklifdan ortiq bo‘lsa, bozorda defitsit (taqchillik) yuzaga kelib narxlar oshadi." },
-      { id: 133, q: "Tovar taqchilligi:", opts: ["Taklifning talabdan ortib ketishi", "Narxning haddan tashqari pasayishi", "Eksportning oshishi", "Muayyan narx darajasida talab hajmining taklif hajmidan ortib ketishi"], ans: 3, exp: "Joriy narxda xaridorlar sotib olmoqchi bo‘lgan miqdor taklifdan ko‘p bo‘lishi tovar taqchilligidir." },
-      { id: 134, q: "Pul bilan ta’minlangan ehtiyoj – bu:", opts: ["Talab", "Taklif", "Iste’mol", "Jamg‘arma"], ans: 0, exp: "To‘lov qobiliyatiga ega ehtiyoj iqtisodiyotda talab deb ataladi." },
-      { id: 135, q: "Engel qonuni izohini toping:", opts: ["Narx oshsa talab oshadi", "Daromad oshgan sari oziq-ovqatga sarflanadigan xarajatlar ulushi kamayib, xizmatlar va hashamatli tovarlar ulushi ortadi", "Pul ko‘paysa inflyatsiya bo‘ladi", "Soliq oshsa tushum kamayadi"], ans: 1, exp: "Ernst Engel qonuniga ko‘ra, oila daromadi o‘sishi bilan oziq-ovqat xarajatlarining ulushi pasayadi." },
-      { id: 136, q: "Alohida iste’molchining tovarning muayyan turiga bo‘lgan talabi nima deb ataladi?", opts: ["Bozor talabi", "Yalpi talab", "Yakka (individual) talab", "Elastik talab"], ans: 2, exp: "Bitta alohida xaridorning muayyan tovarga talabi yakka (individual) talab deyiladi." },
-      { id: 137, q: "Bir qancha (ko‘pchilik) iste’molchilarning bir turdagi tovar yoki xizmatga bo‘lgan talablari yig‘indisi nima deb ataladi?", opts: ["Yakkalik talab", "Yalpi taklif", "Noelastik talab", "Bozor talabi"], ans: 3, exp: "Barcha individual xaridorlar talabining yig‘indisi bozor talabini tashkil etadi." },
-      { id: 138, q: "Bozorni tartibga solish mexanizmi:", opts: ["Talab, taklif, muvozanatli narx va raqobat tizimi", "Faqat ma’muriy buyruq", "Faqat bank foizi", "Faqat bojxona nazorati"], ans: 0, exp: "Talab, taklif, narx va raqobat bozorning o‘zini-o‘zi tartibga solish mexanizmidir." },
-      { id: 139, q: "Raqobat –bu…", opts: ["Davlatning narx belgilashi", "Bozor subyektlarining o‘z manfaatlarini ro‘yobga chiqarish va qulay sharoitlar uchun o‘zaro kurashi", "Monopol kelishuv", "Soliq imtiyozi"], ans: 1, exp: "Raqobat — bozor ishtirokchilari o‘rtasida eng qulay ishlab chiqarish va sotish sharoitlari uchun bellashuvdir." },
-      { id: 140, q: "Monopoliya – bu ....", opts: ["Ko‘plab mayda firmalar raqobati", "Xaridorlarning ko‘pligi", "Tarmoqda yagona ishlab chiqaruvchi yoki sotuvchining bozor va narx ustidan yakka hukmronligi", "Erkin narx shakllanishi"], ans: 2, exp: "Monopoliya — bozorda bitta sotuvchi hukmronlik qilib, narx va hajmni nazorat qiladigan tuzilma." },
-      { id: 141, q: "Raqobat usullari:", opts: ["Faqat demping", "Faqat reklama", "Faqat ma’muriy bosim", "Narx vositasida va narxsiz raqobat usullari"], ans: 3, exp: "Raqobat kurashi ikki asosiy usulda: narxli (narxni tushirish) va narxsiz (sifat, reklama) olib boriladi." },
-      { id: 142, q: "Monopoliya nima?", opts: ["Yakka hukmronlik bo‘lib, raqobatni cheklovchi bozor tuzilmasi", "Sof raqobat shakli", "Kichik biznes uyushmasi", "Iste’molchilar jamiyati"], ans: 0, exp: "Monopoliya raqobatni cheklab, bozorda yakka hukmronlik o‘rnatuvchi bozor holatidir." },
-      { id: 143, q: "Nomukammal raqobat turi:", opts: ["Sof raqobat", "Sof monopoliya, oligopoliya, monopolistik raqobat", "Erkin bozor", "Natural ayirboshlash"], ans: 1, exp: "Nomukammal raqobatning 3 asosiy shakli: sof monopoliya, oligopoliya va monopolistik raqobat." },
-      { id: 144, q: "Raqobatning qaysi shaklida ishlab chiqaruvchilar bozor narxlarini to‘liq nazorat qilish imkoniyatiga ega bo‘ladi?", opts: ["Sof raqobatda", "Monopolistik raqobatda", "Sof monopoliya sharoitida", "Oligopoliyada"], ans: 2, exp: "Sof monopoliyada yagona sotuvchi bo‘lgani uchun u bozor narxini to‘liq nazorat qila oladi." },
-      { id: 145, q: "Monopsoniya- bu…", opts: ["Yagona sotuvchi mavjud holat", "Ko‘p sotuvchi va xaridor holati", "Davlat eksporti", "Bozorda yagona xaridor (iste’molchi) hukmron bo‘lgan bozor tuzilmasi"], ans: 3, exp: "Monopsoniya — bozorda ko‘plab sotuvchilarga qarshi bitta yagona xaridor turadigan holat." },
-      { id: 146, q: "Davlat monopoliyalarga qarshi siyosatini qaysi maqsadda amalga oshiradi?", opts: ["Raqobat muhitini himoya qilish va iste’molchilar manfaatini ko‘zlash maqsadida", "Monopoliyalarni ko‘paytirish", "Narxlarni oshirish", "Kichik biznesni tugatish"], ans: 0, exp: "Antimonopol siyosat sog‘lom raqobatni saqlash va iste’molchilarni asossiz yuqori narxlardan himoyalashga qaratilgan." },
-      { id: 147, q: "O‘zbekistonda monopolizm qanday tartibga solinadi?", opts: ["Hech qanday tartibga solinmaydi", "\"Raqobat to‘g‘risida\"gi Qonun va monopoliyaga qarshi organ orqali", "Faqat importni taqiqlash bilan", "Soliqlarni bekor qilish bilan"], ans: 1, exp: "O‘zbekistonda monopol faoliyat «Raqobat to‘g‘risida»gi Qonun va vakolatli davlat organi orqali tartibga solinadi." },
-      { id: 148, q: "Tovar ishlab chiqaruvchilar o‘rtasidagi raqobatdan qanday maqsad ko‘zda tutiladi?", opts: ["Zarar ko‘rish", "Ishlab chiqarishni qisqartirish", "Ko‘proq foyda olish, bozor ulushini kengaytirish va xarajatlarni kamaytirish", "Xaridorlarni kamaytirish"], ans: 2, exp: "Tadbirkorlar raqobat orqali bozorda o‘z o‘rnini mustahkamlash va yuqori foyda olishga intiladi." },
-      { id: 149, q: "Raqobatning qaysi shaklida ishlab chiqaruvchilar bozor narxlarini to‘liq nazorat qilish imkoniyatiga ega bo‘ladi?", opts: ["Sof raqobat", "Monopolistik raqobat", "Erkin birja savdosi", "Sof monopoliya"], ans: 3, exp: "Sof monopoliya narx ustidan mutlaq nazorat o‘rnatish imkonini beradi." },
-      { id: 150, q: "Raqobatning qaysi shaklida yangi korxonalarning tarmoqqa kirishiga to‘siqlar ta’qiqlash bilan barobar bo‘ladi?", opts: ["Sof monopoliya", "Sof raqobatda", "Monopolistik raqobatda", "Chakana savdoda"], ans: 0, exp: "Sof monopoliyada litsenziya, patent yoki tabiiy cheklovlar tufayli tarmoqqa kirish yopiq bo‘ladi." },
-      { id: 151, q: "Quyidagilarning qaysi biri sof raqobatga xos xususiyat hisoblanadi?", opts: ["Yagona sotuvchi", "Bir xil (standart) mahsulot ishlab chiqaruvchi ko‘plab kichik firmalar mavjudligi", "Tarmoqqa kirish taqiqlangan", "Narxni bitta firma belgilaydi"], ans: 1, exp: "Sof raqobatda bir xil mahsulot sotuvchi juda ko‘p mayda firmalar mavjud bo‘lib, hech biri narxga ta’sir etolmaydi." },
-      { id: 152, q: "Narxsiz raqobat usuli qanday yo‘llar bilan olib boriladi?", opts: ["Narxni keskin pasaytirish", "Demping qo‘llash", "Mahsulot sifatini oshirish, reklama, dizayn va servis xizmatlarini yaxshilash orqali", "Soliqdan qochish"], ans: 2, exp: "Narxni o‘zgartirmasdan sifat, brend, reklama va kafolatli servis orqali kurashish narxsiz raqobatdir." },
-      { id: 153, q: "Narx – bu…", opts: ["Tovarning og‘irligi", "Ishchining ish vaqti", "Soliq stavkasi", "Tovar qiymatining puldagi ifodasi"], ans: 3, exp: "Narx — bu tovar qiymatining pul shaklida ifodalanishidir." },
-      { id: 154, q: "Quyidagi omillarning qaysi biri tovar narxini belgilovchi asos bo‘lib xizmat qiladi?", opts: ["Tovar qiymati (ishlab chiqarish xarajatlari) hamda talab va taklif nisbati", "Ob-havo ma’lumoti", "Aholi yoshi", "Transport masofasi"], ans: 0, exp: "Narxning asosida tovar qiymati (xarajatlar) yotadi, bozorda esa talab va taklif ta’sirida shakllanadi." },
-      { id: 155, q: "Narxning qaysi vazifasi talab va taklif mos kelishi orqali amalga oshadi?", opts: ["Hisob-kitob vazifasi", "Muvozanatlikni ta’minlash vazifasi", "Ijtimoiy himoya vazifasi", "Statistika vazifasi"], ans: 1, exp: "Narx o‘zgarishi orqali talab va taklif hajmini tenglashtiradi — bu muvozanatlik vazifasidir." },
-      { id: 156, q: "Quyidagilardan qaysi biri narxning vazifasi bo‘lib hisoblanadi?", opts: ["Pul bosib chiqarish", "Kredit ajratish", "Hisob-kitob, rag‘batlantirish, taqsimlash va talab-taklifni muvozanatlash", "Ishga qabul qilish"], ans: 2, exp: "Narx iqtisodiyotda o‘lchov (hisob-kitob), muvozanatlash, rag‘batlantirish va qayta taqsimlash vazifalarini bajaradi." },
-      { id: 157, q: "Nufuzli narx – bu:", opts: ["Tannarxdan past narx", "Davlat dotatsiyali narxi", "Ulgurji chegirmali narx", "Yuqori daromadli xaridorlar uchun mo‘ljallangan, o‘ta sifatli yoki noyob tovarlarga qo‘yiladigan yuqori narx"], ans: 3, exp: "Nufuzli (prestij) narx xaridorning ijtimoiy mavqei va mahsulot eksklyuzivligini ta’kidlaydi." },
-      { id: 158, q: "Bozorda o‘z mavqeini mustahkamlash va raqiblarini bozordan siqib chiqarish uchun firmalar tomonidan foydalaniladigan maxsus narx qanday narx deb ataladi?", opts: ["Demping (arzonlashtirilgan) narx", "Nufuzli narx", "Dotatsiyali narx", "Shartnoma narx"], ans: 0, exp: "Raqiblarni bozordan siqib chiqarish maqsadida sun’iy pasaytirilgan narx demping narx deyiladi." },
-      { id: 159, q: "Davlat budjeti hisobidan maxsus arzonlashtirilgan narx qanday narx deb ataladi?", opts: ["Erkin narx", "Dotatsiyalangan (subsidiyalangan) narx", "Demping narx", "Nufuzli narx"], ans: 1, exp: "Aholini ijtimoiy himoyalash uchun byudjetdan qoplanadigan arzon narx dotatsiyalangan narxdir." },
-      { id: 160, q: "Narxning vazifalari orqali qanday maqsadlarga erishiladi?", opts: ["Ishlab chiqarishni to‘xtatish", "Raqobatni yo‘qotish", "Resurslarni samarali taqsimlash, ishlab chiqarishni rag‘batlantirish va bozorni muvozanatlashga", "Taqchillikni oshirish"], ans: 2, exp: "Narx mexanizmi resurslar oqimini kerakli tarmoqlarga yo‘naltiradi va bozor muvozanatini ta’minlaydi." },
-      { id: 161, q: "Quyidagi iqtisodiy tushunchalar narxda o‘z ifodasini topadi:", opts: ["Faqat aholi soni", "Faqat hudud maydoni", "Faqat iqlim sharoiti", "Qiymat, foyda, ishlab chiqarish xarajatlari va naflilik"], ans: 3, exp: "Tovar narxi tarkibida ishlab chiqarish xarajatlari, foyda, qiymat va naflilik aks etadi." },
-      { id: 162, q: "Narx – bu:", opts: ["Tovarning pul bilan ifodalangan qiymati", "Soliq turi", "Korxona ustavi", "Bank foizi"], ans: 0, exp: "Tovar qiymatining puldagi ifodasi narxdir." },
-      { id: 163, q: "Quyidagi omillarning qaysi biri tovar narxini belgilovchi asos bo‘lib xizmat qiladi?", opts: ["Sotuvchining kayfiyati", "Ishlab chiqarish xarajatlari va bozor talabi", "Qadoq rangi", "Do‘kon nomi"], ans: 1, exp: "Narx darajasini bir tomondan xarajatlar (taklif), ikkinchi tomondan xaridorlar talabi belgilaydi." },
-      { id: 164, q: "Joriy narxlar – bu:", opts: ["10 yil avvalgi narxlar", "O‘zgarmas bazis narxlar", "Amalda harakat qilayotgan, shu davrdagi real bozor narxlari", "Prognoz narxlar"], ans: 2, exp: "Ayni hisobot davrida bozorda amalda qo‘llanilayotgan narxlar joriy narxlardir." },
-      { id: 165, q: "Qiyosiy narxlarda:", opts: ["Har kuni o‘zgaruvchi narxlar olinadi", "Faqat jahon narxlari olinadi", "Inflyatsiya hisobga olinmaydi", "Turli yillardagi iqtisodiy ko‘rsatkichlar biror bazis yil narxlarida taqqoslanadi"], ans: 3, exp: "Inflyatsiya ta’sirini chiqarib tashlash uchun turli yillar ko‘rsatkichi qiyosiy (bazis) narxlarda o‘lchanadi." },
-      { id: 166, q: "Quyidagi javoblardan qaysi birida narx tizimiga to‘g‘ri ta’rif berilgan?", opts: ["Iqtisodiyotda amal qiluvchi barcha narx turlarining o‘zaro bog‘liq yaxlit majmui", "Faqat chakana narxlar", "Faqat eksport narxlari", "Faqat davlat tarifi"], ans: 0, exp: "Ulgurji, chakana, xarid, shartnoma va jahon narxlarining o‘zaro bog‘liq majmui narx tizimini tashkil etadi." },
-      { id: 167, q: "Ulgurji narx – bu:", opts: ["Bitta donalab sotish narxi", "Mahsulotlar yirik partiyalarda korxonalar va savdo tashkilotlari o‘rtasida sotiladigan narx", "Bozor rastasi narxi", "Davlat boji"], ans: 1, exp: "Ishlab chiqaruvchilar va savdo korxonalari o‘rtasida katta hajmda sotish narxi ulgurji narxdir." },
-      { id: 168, q: "Shartnoma narx – bu:", opts: ["Davlat majburiy belgilagan narx", "Birja kotirovkasi", "Sotuvchi va xaridor o‘rtasidagi o‘zaro kelishuv asosida belgilanadigan narx", "Chegirma narxi"], ans: 2, exp: "Tomonlarning o‘zaro shartnomaviy kelishuvi bilan o‘rnatiladigan narx shartnoma narxidir." },
-      { id: 169, q: "Demping narx – bu:", opts: ["Eng yuqori brend narxi", "Davlat tarifi", "Import boji", "Raqiblarni bozordan siqib chiqarish uchun tannarxdan ham past darajada sun’iy pasaytirilgan narx"], ans: 3, exp: "Demping — raqobat kurashida bozorni egallash uchun ataylab pasaytirilgan narx." },
-      { id: 170, q: "Nufuzli narx – bu:", opts: ["Noyob va yuqori sifatli tovarlarga xaridor mavqeini ta’kidlash uchun qo‘yiladigan yuqori narx", "Eng arzon aksiya narxi", "Ulgurji narx", "Xomashyo narxi"], ans: 0, exp: "Yuqori sifat va obro‘-e’tibor ramzi sifatida belgilanadigan narx nufuzli narxdir." },
-      { id: 171, q: "Erkin bozor narxi deganda nima tushuniladi?", opts: ["Vazirlik tasdiqlagan narx", "Davlat aralashuvisiz, faqat talab va taklif asosida shakllanadigan narx", "Qat’iy belgilangan narx", "Dotatsiyali narx"], ans: 1, exp: "Talab va taklif muvozanati asosida erkin shakllanadigan narx erkin bozor narxidir." },
-      { id: 172, q: "Narx diapazoni – bu:", opts: ["Bitta tovar narxi", "Soliq miqdori", "Narxning eng quyi va eng yuqori chegaralari o‘rtasidagi oraliq", "Foyda normasi"], ans: 2, exp: "Minimal va maksimal narxlar o‘rtasidagi farq/oraliq narx diapazoni deyiladi." },
-      { id: 173, q: "Milliy bozor narxi – bu:", opts: ["Bitta do‘kon narxi", "Faqat import narxi", "Jahon birja narxi", "Mamlakat ichki bozorida amal qiluvchi narxlar darajasi"], ans: 3, exp: "Muayyan mamlakatning ichki bozorida shakllanadigan narxlar milliy bozor narxidir." },
-      { id: 174, q: "Narx nisbati nima?", opts: ["Turli tovarlar narxlarining bir-biriga nisbatan o‘zgarishi (pariteti)", "Narx va vazn yig‘indisi", "Soliq stavkasi", "Foyda hajmi"], ans: 0, exp: "Bir tovar (masalan, qishloq xo‘jaligi) narxining boshqa tovar (sanoat) narxiga nisbati narx nisbatidir." },
-      { id: 175, q: "Korxona ishlab chiqarish xarajatlarini quyidagi turlarga bo‘lish mumkin:", opts: ["Faqat soliq va jarima", "Ichki (yashirin) va tashqi (oshkora) xarajatlar; doimiy va o‘zgaruvchan xarajatlar", "Faqat reklama xarajatlari", "Faqat transport xarajatlari"], ans: 1, exp: "Xarajatlar resurs manbaiga ko‘ra ichki va tashqi, hajmga bog‘liqligiga ko‘ra doimiy va o‘zgaruvchan bo‘ladi." },
-      { id: 176, q: "Korxona tomonidan zarur resurs va xizmatlarni tashqaridan to‘lov asosida jalb etishi uchun sarf qilingan xarajatlar qanday xarajatlar deyiladi?", opts: ["Ichki xarajatlar", "Muqobil xarajatlar", "Tashqi (oshkora / buxgalteriya) xarajatlar", "Ijtimoiy xarajatlar"], ans: 2, exp: "Tashqi yetkazib beruvchilar va xodimlarga pul shaklida to‘lanadigan xarajatlar tashqi (buxgalteriya) xarajatlardir." },
-      { id: 177, q: "Kapital xarajatlarining mahsulot ishlab chiqarish hajmiga nisbati – bu …", opts: ["Mehnat unumdorligi", "Rentabellik", "Yalpi tushum", "Kapital sig‘imi"], ans: 3, exp: "Bir birlik mahsulot yaratish uchun sarflangan kapital xarajatlari kapital sig‘imi deyiladi." },
-      { id: 178, q: "Muomala xarajatlari quyidagi ikki guruhga bo‘linadi:", opts: ["Qo‘shimcha muomala xarajatlari va sof muomala xarajatlari", "Doimiy va tashqi", "Ichki va yashirin", "Asosiy va aylanma"], ans: 0, exp: "Muomala xarajatlari qo‘shimcha (ishlab chiqarishni davom ettiruvchi) va sof (oldi-sotdi) xarajatlarga bo‘linadi." },
-      { id: 179, q: "Quyidagilardan qaysi biri qisqa davrdagi doimiy xarajat hisoblanadi?", opts: ["Xomashyo xarajati", "Bino ijara haqi, amortizatsiya ajratmalari va boshqaruv xodimlari maoshi", "Ishbay ish haqi", "Elektr energiya sarfi"], ans: 1, exp: "Ishlab chiqarish hajmi o‘zgarsa ham ijara haqi va amortizatsiya qisqa muddatda o‘zgarmaydi." },
-      { id: 180, q: "Muomala xarajatlari tushunchasi – ...", opts: ["Xomashyo qazib olish xarajati", "Stanok sotib olish", "Tovarlarni sotish, saqlash, tashish va realizatsiya qilish bilan bog‘liq xarajatlar", "Soliq to‘lovlari"], ans: 2, exp: "Tovarni ishlab chiqaruvchidan iste’molchiga yetkazish va sotish xarajatlari muomala xarajatlaridir." },
-      { id: 181, q: "Korxonalarda tovar va xizmatlarni sotishdan olingan mablag‘lar qanday nomlanadi?", opts: ["Sof foyda", "Doimiy xarajat", "Amortizatsiya", "Yalpi pul tushumi (daromad)"], ans: 3, exp: "Sotilgan mahsulot hajmini narxga ko‘paytirishdan olingan jami mablag‘ yalpi tushumdir (TR = P × Q)." },
-      { id: 182, q: "Mehnat unumdorligi qanday aniqlanadi?", opts: ["Yaratilgan mahsulot miqdorining sarflangan mehnat (vaqt) miqdoriga nisbati bilan", "Xarajatlar yig‘indisi bilan", "Narx darajasi bilan", "Kredit foizi bilan"], ans: 0, exp: "Mehnat unumdorligi vaqt birligida yaratilgan mahsulot miqdori bilan o‘lchanadi." },
-      { id: 183, q: "O‘rtacha xarajatlar nima?", opts: ["Jami xarajatlar yig‘indisi", "Umumiy xarajatlarning ishlab chiqarilgan mahsulot miqdoriga nisbati (bir birlik mahsulot xarajati)", "Faqat doimiy xarajatlar", "Foyda summasi"], ans: 1, exp: "O‘rtacha xarajatlar ATC = TC ÷ Q formulasi bilan topiladi." },
-      { id: 184, q: "O‘rtacha foyda:", opts: ["Jami tushum", "Xarajatlar ayirmasi", "Avanslangan teng kapitalga to‘g‘ri keladigan o‘rtacha foyda me’yori", "Soliq miqdori"], ans: 2, exp: "Tarmoqlararo raqobat natijasida teng kapitalga teng miqdorda shakllanadigan foyda o‘rtacha foydadir." },
-      { id: 185, q: "Doimiy xarajatlar nima?", opts: ["Xomashyo xarajatlari", "Har bir dona tovar bilan o‘zgaruvchi xarajatlar", "Reklama byudjeti", "Ishlab chiqarish hajmi o‘zgarishiga bog‘liq bo‘lmagan, o‘zgarmas qoladigan xarajatlar"], ans: 3, exp: "Doimiy xarajatlar (FC) hatto ishlab chiqarish nolga teng bo‘lganda ham mavjud bo‘ladi." },
-      { id: 186, q: "Doimiy xarajatlarning tarkibiy elementlarini belgilang.", opts: ["Ijara haqi, asosiy kapital amortizatsiyasi, kredit foizlari, sug‘urta to‘lovlari", "Xomashyo va yoqilg‘i", "Ishbay ish haqi", "Qadoqlash materiallari"], ans: 0, exp: "Ijara, amortizatsiya, sug‘urta va kredit foizlari ishlab chiqarish hajmiga bog‘liq emas." },
-      { id: 187, q: "Ishlab chiqarish hajmining o‘zgarishiga ta’sir qiladigan xarajatlar qanday xarajatlar deyiladi?", opts: ["Doimiy xarajatlar", "O‘zgaruvchan xarajatlar", "Amortizatsiya", "Ijara xarajatlari"], ans: 1, exp: "Ishlab chiqarish hajmi bilan birga ortadigan yoki kamayadigan xarajatlar o‘zgaruvchan xarajatlardir." },
-      { id: 188, q: "Ishlab chiqarishning har bir darajasida doimiy va o‘zgaruvchi xarajatlar yig‘indisi qanday xarajatlarni tashkil qiladi?", opts: ["O‘rtacha xarajatlarni", "Chekli xarajatlarni", "Umumiy (yalpi) xarajatlarni", "Sof muomala xarajatlarini"], ans: 2, exp: "Umumiy xarajatlar TC = FC + VC (doimiy + o‘zgaruvchan xarajatlar) ga teng." },
-      { id: 189, q: "O‘zgaruvchan xarajatlar nima?", opts: ["Hajmga bog‘liq bo‘lmagan xarajatlar", "Bino ijarasi", "Sug‘urta badali", "Ishlab chiqarish hajmi o‘zgarishi bilan bevosita o‘zgarib boradigan xarajatlar"], ans: 3, exp: "O‘zgaruvchan xarajatlar (VC) mahsulot hajmi ko‘payganda ortadi, kamayganda qisqaradi." },
-      { id: 190, q: "O‘zgaruvchan xarajatlarning tarkibiy elementini belgilang.", opts: ["Xomashyo, materiallar, yoqilg‘i, elektr energiya va ishchilarning ishbay ish haqi", "Amortizatsiya", "Bino ijarasi", "Direktor maoshi"], ans: 0, exp: "Mahsulot ko‘paygan sari xomashyo, energiya va ishbay ish haqi sarfi bevosita ortadi." },
-      { id: 191, q: "Quyidagilardan qaysi biri qisqa davrdagi doimiy xarajat hisoblanadi?", opts: ["Paxta xomashyosi", "Asosiy vositalar amortizatsiyasi va ma’muriy xarajatlar", "Transport yonilg‘isi", "Ishbay ish haqi"], ans: 1, exp: "Amortizatsiya va ma’muriy boshqaruv xarajatlari qisqa davrda doimiy xarajatdir." },
-      { id: 192, q: "Tovarlarni o‘rash, qadoqlash, saralash, transportga ortish, tashish va saqlash xarajatlari qanday xarajatlar deb ataladi?", opts: ["Sof muomala xarajatlari", "Doimiy xarajatlar", "Qo‘shimcha muomala xarajatlari", "Ma’muriy xarajatlar"], ans: 2, exp: "Tovarga qo‘shimcha qiymat qo‘shadigan tashish, saqlash va qadoqlash xarajatlari qo‘shimcha muomala xarajatlaridir." },
-      { id: 193, q: "Tovarni sotish bilan bog‘liq bo‘lib, sotuvchilarning maoshi, marketing (iste’molchilar talabini o‘rganish), reklama va shu kabi xarajatlar qanday xarajatlar deb ataladi?", opts: ["Qo‘shimcha muomala xarajatlari", "Ishlab chiqarish xarajatlari", "Kapital xarajatlar", "Sof muomala xarajatlari"], ans: 3, exp: "Faqat tovarni pulga aylantirish (sotish, reklama, kassa) bilan bog‘liq xarajatlar sof muomala xarajatlaridir." },
-      { id: 194, q: "YaIMni ishlab chiqarish, taqsimlash va undan foydalanishning rasmiy iqtisodiyotdan yashirin qismi…", opts: ["Yashirin (xufyona) iqtisodiyot", "Davlat sektori", "Xususiy sektor", "Tashqi savdo"], ans: 0, exp: "Davlat nazorati va soliq hisobidan yashirilgan iqtisodiy faoliyat yashirin (xufyona) iqtisodiyotdir." },
-      { id: 195, q: "Yalpi ichki mahsulot qiymatini aniqlashda qanday usul qo‘llaniladi?", opts: ["Faqat soliq usuli", "Qo‘shilgan qiymat, daromadlar va xarajatlar usullari", "Faqat eksport usuli", "Faqat narx indeksi usuli"], ans: 1, exp: "YaIM 3 xil usulda hisoblanadi: qo‘shilgan qiymat (ishlab chiqarish), daromadlar va xarajatlar bo‘yicha." },
-      { id: 196, q: "Yalpi ichki mahsulotni hisoblashda quyidagilarning qaysi biridan foydalaniladi?", opts: ["Transfert to‘lovlari", "Ikkilamchi bozor savdosi", "Faqat pirovard tovar va xizmatlar qiymatidan", "Oraliq mahsulotlar qiymati"], ans: 2, exp: "Takroriy hisobga yo‘l qo‘ymaslik uchun YaIMga faqat pirovard mahsulot va xizmatlar kiritiladi." },
-      { id: 197, q: "Yalpi milliy mahsulot bu - …", opts: ["Faqat eksport hajmi", "Davlat byudjeti daromadi", "Oraliq mahsulotlar yig‘indisi", "Mamlakat rezidentlari tomonidan mamlakat ichida va xorijda bir yilda yaratilgan pirovard tovar va xizmatlar qiymati"], ans: 3, exp: "YaMM hududiy emas, balki milliy mansublik (rezidentlik) tamoyili asosida hisoblanadi." },
-      { id: 198, q: "Yalpi milliy mahsulotni hisoblashda quyidagilardan qaysi biri hisobga olinmaydi?", opts: ["Oraliq mahsulotlar, uy bekalarining mehnati va moliyaviy transfertlar", "Yakuniy iste’mol tovarlari", "Davlat xaridlari", "Yalpi investitsiyalar"], ans: 0, exp: "Transfert to‘lovlari, oraliq mahsulotlar va uy xo‘jaligidagi haq to‘lanmaydigan mehnat YaMMga kirmaydi." },
-      { id: 199, q: "Makroiqtisodiyot qaysi darajadagi iqtisodiyot?", opts: ["Alohida firma darajasi", "Milliy xo‘jalik va jahon xo‘jaligi darajasidagi yaxlit iqtisodiyot", "Uy xo‘jaligi darajasi", "Tuman bozori darajasi"], ans: 1, exp: "Makroiqtisodiyot butun mamlakat iqtisodiyotini yaxlit tizim sifatida o‘rganadi." },
-      { id: 200, q: "Makrodarajada umumiy iqtisodiy muvozanat – bu...", opts: ["Byudjet taqchilligi", "Eksport va import tengligi", "Yalpi talab (AD) va yalpi taklif (AS) ning bir-biriga tenglashgan holati", "Aholi soni barqarorligi"], ans: 2, exp: "Makroiqtisodiy muvozanat AD = AS bo‘lgan nuqtada ta’minlanadi." },
-      { id: 201, q: "Mamlakatning iqtisodiy o‘sish sur’atini tavsiflaydigan ko‘rsatkichlar:", opts: ["Nominal narxlar o‘sishi", "Pul massasi o‘sishi", "Import bojlarining o‘sishi", "Real YaIM va aholi jon boshiga to‘g‘ri keladigan real YaIM o‘sishi"], ans: 3, exp: "Iqtisodiy o‘sish real YaIM hajmi va aholi jon boshiga real YaIM o‘sishi bilan o‘lchanadi." },
-      { id: 202, q: "Milliy daromad qanday hisoblanadi?", opts: ["Sof milliy mahsulot (SMM) dan egri soliqlarni ayirish orqali", "YaIM + amortizatsiya", "Eksport − import", "Davlat byudjeti xarajatlari orqali"], ans: 0, exp: "Milliy daromad (MD) = SMM − Biznesga egri soliqlar." },
-      { id: 203, q: "Milliy mahsulot bu - . . .", opts: ["Faqat qishloq xo‘jaligi mahsuloti", "Jamiyat a’zolari tomonidan muayyan davrda yaratilgan moddiy ne’matlar va xizmatlar majmui", "Faqat import tovarlari", "Zaxira fondlari"], ans: 1, exp: "Jamiyat a’zolari tomonidan yaratilgan barcha ne’mat va xizmatlar majmui milliy mahsulotdir." },
-      { id: 204, q: "Nominal YaIM nima?", opts: ["Bazis yil narxlaridagi YaIM", "Inflyatsiyadan tozalangan YaIM", "Joriy (amaldagi) narxlarda hisoblangan yalpi ichki mahsulot", "Faqat sanoat mahsuloti"], ans: 2, exp: "Ayni yilning joriy bozor narxlarida hisoblangan YaIM nominal YaIM deyiladi." },
-      { id: 205, q: "Nominal YaMM qanday usul bilan real YaMMga aylantiriladi?", opts: ["Amortizatsiyani qo‘shish orqali", "Soliqlarni ko‘paytirish orqali", "Aholi soniga ko‘paytirish orqali", "Nominal YaMMni narxlar indeksiga (YaMM deflyatoriga) bo‘lish orqali"], ans: 3, exp: "Real YaMM = (Nominal YaMM ÷ YaMM deflyatori) × 100." },
-      { id: 206, q: "O‘zbekistonda makroiqtisodiy barqarorlashtirish siyosatidan ko‘zda tutilgan maqsad nimadan iborat?", opts: ["Inflyatsiyani jilovlash, milliy valyutani mustahkamlash va barqaror iqtisodiy o‘sishni ta’minlash", "Narxlarni cheksiz oshirish", "Xususiy sektorni qisqartirish", "Tashqi savdoni cheklash"], ans: 0, exp: "Makroiqtisodiy barqarorlik — past inflyatsiya, barqaror valyuta va uzluksiz iqtisodiy o‘sishni anglatadi." },
-      { id: 207, q: "Qiyosiy narxlarda:", opts: ["Inflyatsiya ta’siri saqlanib qoladi", "Inflyatsiya ta’siri chiqarib tashlangan holda real ishlab chiqarish hajmi aniqlanadi", "Faqat joriy narxlar olinadi", "YaIM hajmi hisoblanmaydi"], ans: 1, exp: "Qiyosiy (bazis) narxlar inflyatsiyani chetlab, real fizik o‘sishni ko‘rsatadi." },
-      { id: 208, q: "Quyidagi qaysi ko‘rsatkich YaMM hajmiga kirmaydi?", opts: ["Iste’mol xarajatlari", "Davlat xaridlari", "Davlat transfert to‘lovlari (pensiya, stipendiya) va qimmatli qog‘ozlar oldi-sotdisi", "Sof eksport"], ans: 2, exp: "Transfert to‘lovlari yangi mahsulot yaratish bilan bog‘liq bo‘lmagani uchun YaMMga kiritilmaydi." },
-      { id: 209, q: "Real yalpi ichki mahsulot nima?", opts: ["Joriy narxlardagi YaIM", "Faqat eksport tushumi", "Davlat byudjeti qoldig‘i", "O‘zgarmas (qiyosiy / bazis) narxlarda hisoblangan yalpi ichki mahsulot"], ans: 3, exp: "O‘zgarmas (bazis) narxlarda hisoblangan YaIM real YaIM deyiladi." },
-      { id: 210, q: "SMM qanday hisoblanadi?", opts: ["Yalpi milliy mahsulot (YaMM) dan amortizatsiya ajratmalarini ayirish orqali", "YaMM + amortizatsiya", "YaIM × deflyator", "Milliy daromad − soliqlar"], ans: 0, exp: "Sof milliy mahsulot (SMM) = YaMM − Amortizatsiya ajratmalari." }
+    const RAW_QUESTIONS = [
+      ["Ehtiyojlarni qondirish maqsadida mahsulot va xizmatlarning ishlatilishi, foydalanilishi jarayoni nima deb ataladi?", "Iste’mol", "Ishlab chiqarish", "Taqsimot", "Ayirboshlash"],
+      ["Quyidagilardan qaysi biri iqtisodiy resurslar tarkibini to‘liq aks ettiradi?", "Moddiy, moliyaviy, mehnat va axborot resurslari", "Faqat tabiiy va moliyaviy resurslar", "Faqat ishchi kuchi va kapital", "Faqat pul va yer resurslari"],
+      ["Unumli iste’mol qanday jarayonni anglatadi?", "Yangi mahsulot yoki xizmat yaratish jarayonida resurslardan foydalanish", "Kundalik oziq-ovqat va kiyim-kechak ishlatish", "Tovarlarni bozorda qayta sotish jarayoni", "Bo‘sh vaqtni dam olishga sarflash"],
+      ["Unumli iste’mol qanday sohada vujudga keladi?", "Ishlab chiqarish sohasida", "Shaxsiy uy xo‘jaligida", "Faqat chakana savdoda", "Ijtimoiy nafaqa tizimida"],
+      ["Cheklangan resurslar bilan cheksiz ehtiyojlarni to‘laroq qondirib borishga qanday erishiladi?", "Resurslardan samarali foydalanish va ustuvorlikni to‘g‘ri belgilash orqali", "Ehtiyojlarni majburiy cheklash orqali", "Faqat importni ko‘paytirish orqali", "Pul massasini keskin oshirish orqali"],
+      ["Insonning shaxsiy manfaati, qiziqishlari va turmush tarziga moslab qondirilishi mumkin bo‘lgan ehtiyojlar qanday ehtiyojlar deyiladi.", "Shaxsiy ehtiyojlar", "Umumijtimoiy ehtiyojlar", "Davlat ehtiyojlari", "Ishlab chiqarish ehtiyojlari"],
+      ["Kishilarning bilim va dam olish, madaniy saviyasini oshirish kabi ehtiyojlari qanday ehtiyoj turiga kiradi?", "Ma’naviy va ijtimoiy-madaniy ehtiyojlar", "Birlamchi fiziologik ehtiyojlar", "Moddiy-texnik ehtiyojlar", "Xomashyo ehtiyojlari"],
+      ["Mamlakat chegarasining daxlsizligi, uning mudofaa qobiliyatining mustahkamligiga bo‘lgan ehtiyoj qanday ehtiyoj turiga kiradi?", "Umumijtimoiy (davlat) ehtiyojlar", "Shaxsiy ehtiyojlar", "Unumli iste’mol ehtiyoji", "Tijorat ehtiyoji"],
+      ["“Avstriya” maktabi asoschilari kimlar?", "K. Menger, F. fon Vizer va Ye. fon Byom-Baverk", "A. Smit, D. Rikardo va J.S. Mill", "J.M. Keyns, J. Xiks va E. Xansen", "T. Veblen, J. Kommons va U. Mitchell"],
+      ["“Ish bilan bandlik, foiz va pulning umumiy nazariyasi” nomli kitobning muallifi kim?", "Jon Meynard Keyns", "Adam Smit", "Karl Marks", "Milton Fridmen"],
+      ["“Ko‘rinmas qo‘l” kontseptsiyasining asoschisi", "Adam Smit", "David Rikardo", "Antuan de Monkretyen", "Pol Samuelson"],
+      ["«Siyosiy iqtisod traktati» (1615) nomli asari orqali birinchi bo‘lib iqtisodiyot nazariyasi faniga nom bergan iqtisodchi olim kim?", "Antuan de Monkretyen", "Fransua Kene", "Uilyam Petti", "Tomas Man"],
+      ["A.Smit va D.Rikardo qaysi iqtisodiy maktabning yirik vakillari hisoblanadi?", "Klassik iqtisodiy maktab", "Merkantilizm", "Marjinalizm", "Keynschilik"],
+      ["Ilk klassik iqtisodiy maktab qaysi davlatda vujudga kelgan?", "Buyuk Britaniya (Angliya)", "Germaniya", "Yaponiya", "AQSh"],
+      ["Intsitutsionalizm qaysi so‘zdan olingan, ma’nosi nima", "Lotincha «institutum» so‘zidan olingan, ma’nosi — o‘rnatilgan tartib, qoida, muassasa", "Yunoncha «oikos» so‘zidan olingan, ma’nosi — uy xo‘jaligi", "Fransuzcha «marche» so‘zidan olingan, ma’nosi — bozor", "Inglizcha «value» so‘zidan olingan, ma’nosi — qiymat"],
+      ["Jamiyat boyligining manbai puldan, oltindan iborat, boylik savdoda paydo bo‘ladi deb ta’kidlagan oqim nomi?", "Merkantilizm", "Fiziokratizm", "Klassik maktab", "Institutsionalizm"],
+      ["Klassik iqtisodiy maktab asoschisi kim?", "Adam Smit", "L. Valras", "V. Pareto", "J.M. Keyns"],
+      ["Jamiyatda insonlarning tabiat ashyolari, boshqa moddiy ashyolar hamda o‘zaro bir-birlari bilan aloqalarida vujudga keladigan iqtisodiy munosabatlarni tadqiq etib, bizni o‘rab turgan olam to‘g‘risidagi fikrlarimizni kengaytirish “Iqtisodiyot nazariyasi” fanining qanday vazifasiga kiradi?", "Bilish (nazariy-gnoseologik) vazifasiga", "Amaliy-xo‘jalik vazifasiga", "Prognozlashtirish vazifasiga", "Tarbiyaviy vazifasiga"],
+      ["K.Menger, F.Vizer, Bem-Baverk kabi Avstriya iqtisodiy maktabining namoyandalari qaysi iqtisodiy ta’limot vakillari bo‘lib hisoblanishadi?", "Marjinalizm (chekli naflilik nazariyasi)", "Merkantilizm", "Fiziokratizm", "Keynschilik"],
+      ["... – iqtisodiy hayotning turli tomonlari, iqtisodiy hodisa va jarayonlar o‘rtasidagi doimiy, takrorlanib turadigan, barqaror sabab-oqibat aloqalarini, ularning o‘zaro bog‘liqligini ifodalaydi.", "Iqtisodiy qonun", "Iqtisodiy kategoriya", "Bozor kon’yunkturasi", "Indeks"],
+      ["Doimo takrorlanib turadigan, iqtisodiy jarayonlar va real hodisalarning ayrim tomonlarini ifoda etuvchi ilmiy-nazariy tushuncha nima deb ataladi?", "Iqtisodiy kategoriya", "Iqtisodiy qonun", "Gipoteza", "Statistik ko‘rsatkich"],
+      ["Ehtiyojlarning o‘sib borish qonuni iqtisodiy qonunlarning qanday turiga kiradi?", "Umumiy iqtisodiy qonunlarga", "Maxsus (xususiy) iqtisodiy qonunlarga", "Faqat ma’muriy qonunlarga", "Tasodifiy qonunlarga"],
+      ["Iqtisodiy hodisa va jarayonlar o‘rtasidagi doimiy, takrorlanib turadigan, barqaror sabab-oqibat aloqalarini ifodalovchi tushuncha – bu:", "Iqtisodiy qonun", "Bozor muvozanati", "Inflyatsiya", "Amortizatsiya"],
+      ["Kishilik jamiyati rivojlanishining barcha bosqichlarida amal qiladigan qonunlar qanday iqtisodiy qonunlar deb ataladi?", "Umumiy iqtisodiy qonunlar", "Spetsifik (ayrim tuzumga xos) qonunlar", "Huquqiy qonunlar", "Mavsumiy qonunlar"],
+      ["Talab va taklif qonuni iqtisodiy qonunlarning qanday turiga kiradi?", "Maxsus (tovar xo‘jaligi va bozorga xos) iqtisodiy qonunlarga", "Faqat tabiiy qonunlarga", "Faqat rejali iqtisodiyot qonunlariga", "Faqat budjet qonunlariga"],
+      ["Fikrning umumiy faktlardan xususiy faktlarga tomon harakati usuli – bu:", "Deduksiya", "Induksiya", "Sintez", "Analiz"],
+      ["Fikrning xususiy faktlardan umumiy faktlarga qarab harakati usuli – bu:", "Induksiya", "Deduksiya", "Abstraksiya", "Analogiya"],
+      ["O‘rganilgan qismlardan olingan xulosa va natijalarni bir butun yaxlit jarayon deb qarab umumiy xulosa chiqarish usuli – bu:", "Sintez", "Analiz (tahlil)", "Induksiya", "Modellashtirish"],
+      ["Tahlil paytida ikkinchi darajali narsalarni fikrdan chetlashtirib, o‘rganilayotgan jarayonning asl mohiyatiga e’tiborni qaratish usuli – bu:", "Ilmiy abstraksiya", "Statistik kuzatuv", "Eksperiment", "Indeks usuli"],
+      ["... – inson uning yordamida tabiatga, mehnat predmetlariga ta’sir qiladigan vositalar", "Mehnat vositalari", "Mehnat predmetlari", "Iste’mol buyumlari", "Tabiiy renta"],
+      ["Bevosita mehnat ta’sir qiladigan, ya’ni mahsulot tayyorlanadigan narsalar nima deb ataladi?", "Mehnat predmetlari", "Mehnat vositalari", "Asosiy kapital", "Aylanma mablag‘"],
+      ["Ishlab chiqarish omillari nima?", "Tovar va xizmatlar yaratish jarayonida ishtirok etuvchi asosiy resurslar (yer, mehnat, kapital, tadbirkorlik qobiliyati)", "Faqat ishchilarning ish haqi fondi", "Faqat soliq va yig‘imlar", "Faqat tayyor mahsulot zaxiralari"],
+      ["Odatda ishchi kuchi resurslari tarkibiga kimlar kiritiladi.", "Mehnatga layoqatli yoshdagi aholi (shuningdek, iqtisodiy faol ishlayotgan o‘smirlar va pensionerlar)", "Faqat davlat xizmatchilari", "Faqat sanoat ishchilari", "Faqat maktab o‘quvchilari"],
+      ["Huquqiy maslahatlar berish, o‘qitish, malaka oshirish ishlab chiqarishning qaysi sohasiga kiradi?", "Nomoddiy ishlab chiqarish (xizmatlar sohasi)", "Moddiy ishlab chiqarish (qazib olish)", "Qishloq xo‘jaligi", "Qurilish industriyasi"],
+      ["Musiqa asarlari, badiiy va ilmiy asarlarni yaratish, ixtiro va kashfiyotlar qilish ishlab chiqarishning qaysi sohasiga kiradi?", "Nomoddiy ishlab chiqarish (ma’naviy-ijodiy soha)", "Moddiy ishlab chiqarish", "Transport va logistika", "Ulgurji savdo"],
+      ["... – bu tugallanmagan ishlab chiqarish, kelgusida yana qayta ishlov berilishi zarur bo‘lgan yoki qayta sotish uchun mo‘ljallangan tovar va xizmatlardir.", "Oraliq mahsulot", "Pirovard mahsulot", "Yalpi ichki mahsulot", "Sof foyda"],
+      ["Ishchi va xizmatchilar ish vaqtining bir qismi bo‘lgan zaruriy ish vaqtida zaruriy mehnat bilan yaratilgan, ishchi kuchini normal holatda saqlash va qayta tiklash uchun zarur bo‘lgan mahsulot nima deb ataladi", "Zaruriy mahsulot", "Qo‘shimcha mahsulot", "Oraliq mahsulot", "Zaxira mahsulot"],
+      ["Ishlab chiqarish jarayoni yakunlangan, shaxsiy va unumli iste’mol qilishga tayyor bo‘lgan mahsulotlar …", "Pirovard mahsulot", "Xomashyo", "Tugallanmagan ishlab chiqarish", "Yarim tayyor mahsulot"],
+      ["Pirovard mahsulot tushunchasi:", "Muayyan davrda yakuniy iste’mol uchun yaratilgan, qayta ishlov berilmaydigan tovar va xizmatlar", "Faqat eksport qilinadigan xomashyo", "Korxona ichidagi yarim fabrikatlar", "Ishlatilgan asbob-uskunalar"],
+      ["Sof mahsulotning zaruriy mahsulotdan ortiqcha qismi, ya’ni qo‘shimcha ish vaqtida xodimlarning qo‘shimcha mehnati bilan yaratilgan qismi ... deyiladi.", "Qo‘shimcha mahsulot", "Zaruriy mahsulot", "Amortizatsiya", "Nominal daromad"],
+      ["Ishlab chiqarishning iqtisodiy samaradorligi qanday aniqlanadi?", "Natijaning (mahsulot, foyda) uni yaratishga sarflangan resurslar yoki xarajatlarga nisbati orqali", "Faqat ishchilar sonini qo‘shish orqali", "Faqat mahsulot narxini ko‘tarish orqali", "Faqat soliq stavkasini kamaytirish orqali"],
+      ["Mehnat unumdorligi qanday aniqlanadi?", "Vaqt birligi ichida ishlab chiqarilgan mahsulot miqdori (yoki bitta mahsulotga sarflangan ish vaqti) orqali", "Ishchilarning umumiy ish haqi yig‘indisi orqali", "Korxona binosining maydoni orqali", "Bank kreditining foizi orqali"],
+      ["Bir xil ishni yoki xizmat vazifasini bajaruvchi xodimlarning eng oddiy shaklidagi uyushishi, birgalashib ma’lum tartib va reja asosida ishlaydigan kishilar guruhi nima deb ataladi?", "Oddiy kooperatsiya", "Konsern", "Kartel", "Sindikat"],
+      ["... – bu mehnat taqsimotiga asoslangan, lekin mashina hali mavjud bo‘lmagan sharoitdagi kooperatsiyadir.", "Manufaktura", "Avtomatlashtirilgan zavod", "Transmilliy korporatsiya", "Franchayzing"],
+      ["Urf-odatlar, udumlarga, an’analarga asoslangan iqtisodiy jarayonlar orqali amal qiladigan iqtisodiy tizimni aniqlang?", "An’anaviy iqtisodiy tizim", "Bozor iqtisodiyoti", "Markazlashgan (ma’muriy-buyruqbozlik) tizim", "Aralash iqtisodiyot"],
+      ["Mol-mulkni sotish, meros qoldirish, hadya qilish, ijaraga berish kabi holatlarni erkin tanlash mulkchilik munosabatlarining qaysi jihatini tashkil etadi?", "Mulkka egalik qilish va uni tasarruf etish jihatini", "Faqat texnik hujjatlashtirishni", "Faqat soliq hisobotini", "Faqat sug‘urta qilishni"],
+      ["Mol-mulkning iqtisodiy faoliyatda ishlatilishi yoki ijtimoiy hayotda qo‘llanilishi, ya’ni uning nafli jihatlarining bevosita iste’mol qilinishi mulkchilik munosabatlarining qaysi jihatiga kiradi?", "Mulkdan foydalanish jihatiga", "Mulkni bekor qilishga", "Mulkni davlatlashtirishga", "Mulkni musodara qilishga"],
+      ["Ayrim sohibkorlarga qarashli bo‘lib, yollanma mehnatga asoslangan holda foyda olishga qaratilgan mulk mulkchilikning qanday shakliga kiradi?", "Xususiy mulk shakliga", "Jamoat birlashmalari mulkiga", "Kommunal mulkka", "Umumxalq mulkiga"],
+      ["Muayyan maqsad yo‘lida turli ko‘rinishdagi jamoalarga birlashgan kishilar tomonidan birgalikda o‘zlashtiriluvchi vosita va ne’matlar qanday mulk shakliga kiradi?", "Jamoa (kooperativ/korporativ) mulk shakliga", "Yakka tartibdagi xususiy mulkka", "Faqat davlat mulkiga", "Erkin tabiiy mulkka"],
+      ["Davlat mulkini xususiylashtirish qanday tartibda o‘tkazilishi kerak?", "Qonunchilik asosida, oshkoralik, raqobat va haqqoniy baholash tamoyillariga rioya etilgan holda", "Yashirin va faqat bitta shaxsga", "Soliq to‘lovsiz va nazoratsiz", "Faqat qarz evaziga majburan"],
+      ["Mulkdorlar sinfi qachon vujudga keladi?", "Xususiy mulk, erkin xo‘jalik yuritish va mulkni xususiylashtirish jarayonlari rivojlanganda", "Barcha mulk faqat davlat ixtiyorida qolganda", "Tovar ayirboshlash butunlay to‘xtaganda", "Ishlab chiqarish umuman bo‘lmaganda"],
+      ["O‘zbekistonda mulkni davlat tasarrufidan chiqarish va xususiylashtirish jarayonini amalga oshirish 1-bosqichi nechanchi yillarni o‘z ichiga oladi?", "1992–1993-yillarni", "2005–2007-yillarni", "2015–2016-yillarni", "1985–1987-yillarni"],
+      ["O‘zbekistonda xususiylashtirishning nechanchi bosqichida umumiy uy-joy fondini, savdo, mahalliy sanoat, xizmat ko‘rsatish korxonalarini, qishloq xo‘jalik mahsulotlarini qayta ishlash tizimi korxonalarini xususiylashtirish amalga oshirildi?", "1-bosqichida", "4-bosqichida", "5-bosqichida", "Hech qaysi bosqichda"],
+      ["Xususiylashtirishning usullari to‘g‘ri ko‘rsatilgan javobni aniqlang?", "Aksiyadorlik jamiyatiga aylantirish, tender/auksionda sotish, mehnat jamoasiga sotish yoki ijaraga berish", "Faqat bepul tarqatish va yo‘q qilish", "Faqat bankrot deb e’lon qilish", "Faqat tashqi qarzga almashtirish"],
+      ["Respublikamizda ko‘p ukladli iqtisodiyotni vujudga keltirishda ustuvorlik nimalarga beriladi?", "Xususiy mulk, kichik biznes va tadbirkorlikni rivojlantirishga", "Faqat yirik davlat monopoliyalariga", "Faqat natural xo‘jalikka", "Faqat import tovarlariga"],
+      ["Mahsulotlar ishlab chiqaruvchining o‘z ehtiyojlarini qondirish, ichki xo‘jalik ehtiyojlari uchun mo‘ljallagan ishlab chiqarish qanday ishlab chiqarish deb yuritiladi?", "Natural ishlab chiqarish (natural xo‘jalik)", "Tovar ishlab chiqarish", "Innavatsion ishlab chiqarish", "Eksportga yo‘naltirilgan ishlab chiqarish"],
+      ["Mahsulotlarni o‘z iste’moli uchun emas, balki bozorda sotish, ayirboshlash uchun va boshqalarning ehtiyojini qondirish maqsadida ishlab chiqarish qanday ishlab chiqarish deb yuritiladi?", "Tovar ishlab chiqarish (tovar xo‘jaligi)", "Natural xo‘jalik", "Yopiq xo‘jalik", "Ijtimoiy ta’minot"],
+      ["Tovar xo‘jaligining vujudga kelishi va amal qilinishining ijtimoiy-iqtisodiy asoslari hamda shart-sharoitlari nimalardan iborat?", "Ijtimoiy mehnat taqsimoti va ishlab chiqaruvchilarning iqtisodiy jihatdan alohidalashuvi (mulkchilik shakllari)", "Faqat ob-havoning qulayligi", "Faqat aholi sonining kamayishi", "Faqat bojxona cheklovlari"],
+      ["Ijtimoiy zaruriy naflilik – ...", "Jamiyat ehtiyojini qondirish darajasi va unga sarflangan ijtimoiy zaruriy mehnat bilan belgilanadigan foydalilik", "Faqat bitta kishining tasodifiy xohishi", "Yaroqlilik muddati o‘tgan mahsulot sifati", "Ishlab chiqarilmagan tovar bahosi"],
+      ["Tovar qanday xususiyatlarga ega?", "Naflilik (iste’mol qiymati) va qiymat xususiyatlariga", "Faqat rang va og‘irlikka", "Faqat hajm va haroratga", "Faqat reklama matniga"],
+      ["Tovar qiymati qanday mehnat sarflarini ifodalaydi?", "Tovarni ishlab chiqarishga sarflangan ijtimoiy zaruriy ish vaqtini (mehnatni)", "Faqat tasodifiy va samarasiz vaqt sarfini", "Faqat xaridorning yo‘l xarajatini", "Faqat bank foizini"],
+      ["Tovar narxining ijtimoiy qiymatidan chetga chiqish shart-sharoitlarida, agar talab taklifdan kichik bo‘lsa, narx va qiymat miqdori qanday o‘zgaradi?", "Narx qiymatdan pastga og‘adi, qiymatning o‘zi esa o‘sha tovarni yaratishga ketgan ijtimoiy mehnatga bog‘liq holda qoladi", "Narx ham, qiymat ham cheksiz oshadi", "Qiymat nolga tushadi, narx ikki baravar ortadi", "Ikkalasi ham keskin ko‘tariladi"],
+      ["Tovar narxining ijtimoiy qiymatidan chetga chiqish shart-sharoitlarida, agar talab taklifga teng bo‘lsa, narx va qiymat miqdori qanday o‘zgaradi?", "Narx ijtimoiy qiymatga yaqinlashadi yoki unga mos keladi", "Narx keskin tushib ketadi", "Qiymat butunlay yo‘qoladi", "Narx faqat davlat tomonidan o‘zgartiriladi"],
+      ["Muomaladagi pul miqdori, tovar narxlari darajasi hamda pullarning qiymati o‘rtasidagi o‘zaro bog‘liqlikni izohlashga asoslangan iqtisodiy ta’limot pulning qanday nazariyasi hisoblanadi?", "Pulning miqdoriy nazariyasi", "Pulning metallistik nazariyasi", "Pulning nominalistik nazariyasi", "Fiskal nazariya"],
+      ["Pul iqtisodiyotda qanday vazifalarni bajaradi?", "Qiymat o‘lchovi, muomala vositasi, jamg‘arma (boy saqlash) vositasi, to‘lov vositasi va jahon pullari vazifalarini", "Faqat bezak va kolleksiya vazifasini", "Faqat soliq hisoblash vazifasini", "Faqat importni taqiqlash vazifasini"],
+      ["Pulning qaysi vazifasi pulning muomaladan chiqishi bilan bog‘liq?", "Jamg‘arma (boy saqlash) vositasi vazifasi", "Muomala vositasi vazifasi", "Faqat mayda chaqa vazifasi", "Vositachilik vazifasi"],
+      ["O‘zbekiston Respublikasining milliy valyutasi – «so‘m» qachondan muomalaga kiritilgan", "1994-yil 1-iyuldan", "1991-yil 1-sentabrdan", "1996-yil 1-yanvardan", "1992-yil 10-dekabrdan"],
+      ["Tovar qiymati qanday mehnat sarflarini ifodalaydi?", "Ijtimoiy zaruriy mehnat sarflarini", "Faqat qo‘lda bajarilgan jismoniy kuchni", "Faqat transport haydovchisi mehnatini", "Faqat reklamaga ketgan vaqtni"],
+      ["Pulning qaysi vazifasi narxning shakllanishi bilan bog‘liq?", "Qiymat o‘lchovi vazifasi", "Jahon pullari vazifasi", "Xazina (jamg‘arma) vazifasi", "Sug‘urta vazifasi"],
+      ["Hozirgi zamon bozor xo‘jaligi iqtisodiyotning qaysi sektoriga asoslanadi?", "Barcha mulk shakllari (xususiy, davlat, aralash) uyg‘unlashgan iqtisodiyotga", "Faqat natural xo‘jalikka", "Faqat bitta yirik zavodga", "Faqat qishloq xo‘jaligiga"],
+      ["Quyidagilardan qaysi biri bozor iqtisodiyotining salbiy jihatlariga kirmaydi?", "Resurslardan samarali foydalanish va iste’molchilar tanlovining kengligi", "Ishsizlik va inflyatsiya xavfi", "Daromadlar tengsizligi", "Iqtisodiy tebranishlar (inqirozlar)"],
+      ["Bozor takror ishlab chiqarishning qaysi fazasini o‘z ichiga oladi?", "Ayirboshlash (va qisman taqsimot/iste’mol bilan bog‘liq) fazasini", "Faqat tabiiy iqlim o‘zgarishini", "Faqat demografik o‘sishni", "Hech qaysi fazani"],
+      ["Bozor iqtisodiyoti takror ishlab chiqarishning qaysi fazalarini o‘z ichiga oladi?", "Ishlab chiqarish, taqsimot, ayirboshlash va iste’mol fazalarini", "Faqat ayirboshlash va iste’molni", "Faqat ishlab chiqarishni", "Faqat taqsimotni"],
+      ["Quyidagilardan qaysi biri bozor ob’yektiga kirmaydi?", "Xaridor va sotuvchi (ular bozor sub’yekti hisoblanadi)", "Tovar va xizmatlar", "Ishchi kuchi", "Qimmatli qog‘ozlar va valyuta"],
+      ["Quyidagilardan qaysi biri bozor sub’yektiga kiradi?", "Uy xo‘jaliklari, firmalar (tadbirkorlar) va davlat", "Faqat tovarlar narxi", "Faqat ishlab chiqarilgan dastgoh", "Faqat ombor binosi"],
+      ["Bozor infratuzilmasi-bu", "Bozor sub’yektlarining normal faoliyat yuritishi va oldi-sotdi jarayonlariga xizmat qiluvchi muassasalar, tashkilotlar tizimi", "Faqat mahsulot ishlab chiqarish sexi", "Faqat yer osti boyliklari", "Faqat iste’mol savatchasi"],
+      ["Ishlab chiqarish vositalari bozori- bu ...", "Mashina, asbob-uskuna, xomashyo, material va texnologiyalar oldi-sotdi qilinadigan bozor", "Faqat kiyim-kechak do‘koni", "Faqat valyuta ayirboshlash shoxobchasi", "Faqat mehnat birjasi"],
+      ["Quyidagilardan qaysi biri moliya bozori tarkibiy qismi hisoblanadi?", "Qimmatli qog‘ozlar bozori, kredit bozori, valyuta va sug‘urta bozori", "Meva-sabzavot bozori", "Qurilish mollari bozori", "Mebel bozori"],
+      ["Quyidagilardan qaysi biri bozor iqtisodiyotining umumiy va muhim belgilari tarkibiga kirmaydi?", "Markazdan turib barcha narx va ishlab chiqarish hajmlarini majburiy rejalashtirish", "Xususiy mulk va tadbirkorlik erkinligi", "Erkin narx shakllanishi", "Raqobat muhiti"],
+      ["Bozor iqtisodiyoti sharoitida:", "Resurslar talab, taklif va narx signallari asosida taqsimlanadi", "Barcha mahsulotlar bepul taqsimlanadi", "Raqobat butunlay taqiqlanadi", "Narxlar hech qachon o‘zgarmaydi"],
+      ["Bozor iqtisodiyoti sharoitida:", "Ishlab chiqaruvchi nimani, qancha va kim uchun ishlab chiqarishni bozor ehtiyojiga qarab belgilaydi", "Faqat bitta firma barcha tovarni ishlab chiqaradi", "Xaridor tanlov huquqiga ega bo‘lmaydi", "Foyda olish maqsadi inkor etiladi"],
+      ["Bozor kon’yunkturasi deganda:", "Muayyan vaqt va joyda bozordagi talab, taklif, narxlar darajasi, tovar zaxiralari va raqobat holati majmui tushuniladi", "Faqat davlat budjeti taqchilligi", "Faqat eksport bojining stavkasi", "Faqat ishchilarning o‘rtacha yoshi"],
+      ["Oligopolistik bozorda:", "Bir nechta yirik firmalar hukmronlik qiladi va har bir firmaning qarori boshqalariga sezilarli ta’sir ko‘rsatadi", "Minglab mayda firmalar bir xil mahsulot sotadi", "Faqat bitta sotuvchi mavjud bo‘ladi", "Umuman sotuvchi bo‘lmaydi"],
+      ["Bozor regulyatori amal qilishi uchun:", "Erkin raqobat, narx erkinligi, xususiy mulk daxlsizligi va axborot ochiqligi zarur", "Qattiq ma’muriy buyruqbozlik shart", "Bozor faoliyati to‘xtatilishi kerak", "Faqat bitta narx belgilanishi kerak"],
+      ["Quyidagilardan qaysi biri aqliy mehnat mahsuli bo‘lgan intellektual tovarlar bozorining ayriboshlash ob’yekti hisoblanmaydi?", "Oddiy xomashyo (masalan, ko‘mir yoki qum)", "Dasturiy ta’minot va patentlar", "Mualliflik huquqi obyektlari", "Ilmiy-texnik ishlanmalar va nou-xau"],
+      ["Quyidagilardan qaysi biri moliya bozori tarkibiy qismiga kirmaydi?", "Iste’mol tovarlari chakana bozori", "Fond (qimmatli qog‘ozlar) bozori", "Kredit (bank) bozori", "Valyuta bozori"],
+      ["Bozorni tartibga solish mexanizmi:", "Bozorning o‘zini-o‘zi tartibga solish dastagi (talab, taklif, narx, raqobat) va davlat tomonidan tartibga solish choralari tizimi", "Faqat soliq undirishdan iborat jarayon", "Faqat reklama berish", "Faqat import kvotasi"],
+      ["Bozorning vujudga kelishi:", "Ijtimoiy mehnat taqsimoti, tovar ishlab chiqarish va ayirboshlashning rivojlanishi bilan bog‘liq", "Tasodifiy holda birdaniga paydo bo‘lgan", "Faqat bir davlatning buyrug‘i bilan yuz bergan", "Faqat qishloq xo‘jaligi tugagach boshlangan"],
+      ["Qiymatning mehnat nazariyasi asoschilari kimlar?", "U. Petti, A. Smit va D. Rikardo", "J.M. Keyns va P. Samuelson", "L. Valras va V. Pareto", "T. Mun va J. Kolber"],
+      ["Mehnat unimdorligi o‘ssa, u holda", "Vaqt birligida ishlab chiqariladigan mahsulot miqdori ortadi (va/yoki bir birlik mahsulotga ketadigan mehnat sarfi kamayadi)", "Ishlab chiqarish hajmi albatta kamayadi", "Barcha resurslar isrof bo‘ladi", "Mahsulot yaratilmay qo‘yadi"],
+      ["Bozor - bu... majmui bo‘lib, ularning munosabatlari natijasida tovarlarning sotish va sotib olish imkoniyati tug‘iladi:", "Sotuvchilar va xaridorlar (iqtisodiy sub’yektlar) hamda tovar-pul munosabatlari", "Faqat bozor rastalari va tarozilar", "Faqat bank filiallari", "Faqat soliq inspeksiyalari"],
+      ["Bozorni tartibga solish mexanizmi:", "Narx, talab, taklif, raqobat hamda davlatning iqtisodiy (fiskal, monetar, huquqiy) ta’sir vositalarini o‘z ichiga oladi", "Faqat narxni qotirib qo‘yish", "Faqat eksportni taqiqlash", "Faqat davlat korxonalarini ochish"],
+      ["Bozor sub’yekti:", "Bozor munosabatlarida qaror qabul qiluvchi va ishtirok etuvchi tomon (uy xo‘jaligi, firma, davlat)", "Tovar yoki xizmatning o‘zi", "Mahsulotning yorlig‘i", "To‘lov kvitansiyasi"],
+      ["Bozor infratuzilmasi- bu …", "Birjalar, tijorat banklari, sug‘urta kompaniyalari, reklama, axborot, konsalting va transport-logistika muassasalari tizimi", "Faqat dehqon bozori darvozasi", "Faqat zavod mo‘risi", "Faqat pul bosmaxonasi"],
+      ["Хududiy jihatdan olib qaralganda Toshkеnt bozori, London bozori, Nyu-York bozori va boshqalar qanday bozor turiga kiradi?", "Mahalliy (shahar/mintaqaviy) bozor turiga", "Jahon bozori turiga", "Faqat virtual bozor turiga", "Xalqaro valyuta fondi bozoriga"],
+      ["Хududiy jihatdan olib qaralganda O‘zbеkiston bozori, Rossiya bozori, Ukraina bozori va boshqalar qanday bozor turiga kiradi?", "Milliy (ichki mamlakat) bozor turiga", "Mahalliy qishloq bozori turiga", "Faqat cheklangan yopiq bozorga", "Korporativ ichki bozorga"],
+      ["Хududiy jihatdan olib qaralganda Osiyo bozori va G‘arbiy Yеvropa bozori qanday bozor turiga kiradi?", "Mintaqaviy (hududiy/xalqaro mintaqaviy) bozor turiga", "Yakkalangan uy xo‘jaligi bozoriga", "Tuman ichidagi bozorga", "Faqat bir korxona bozoriga"],
+      ["Aqliy mеhnat mahsuli bo‘lgan tovarlar oldi-sotdi qilinadigan bozor nima dеb ataladi?", "Intellektual mulk (axborot/innovatsion tovarlar) bozori", "Xomashyo va yoqilg‘i bozori", "Ko‘chmas mulk bozori", "Mehnat bozori"],
+      ["Mashina, asbob-uskuna, хomashyo, yoqilg‘i va matеriallar oldi-sotdi qilinadigan bozor nima dеb ataladi?", "Ishlab chiqarish vositalari bozori", "Iste’mol tovarlari bozori", "Moliya bozori", "Axborot bozori"],
+      ["Aksiya, obligatsiya, vеksеl, chеk, dеpozit kabilarning oldi-sotdi qilinadigan bozori nima dеb ataladi?", "Qimmatli qog‘ozlar (fond/moliya) bozori", "Mehnat bozori", "Qurilish materiallari bozori", "Oziq-ovqat bozori"],
+      ["Bozor infratuzilmasining moliya-krеdit munosabatlariga хizmat qiluvchi muassasalar tarkibiga nimalar kiradi?", "Markaziy bank, tijorat banklari, investitsiya fondlari, sug‘urta va lizing kompaniyalari", "Faqat avtobekatlar va temir yo‘l", "Faqat maktab va poliklinikalar", "Faqat gazeta nashriyotlari"],
+      ["Bozor infratuzilmasining tovar va хizmatlar muomalasiga хizmat qiluvchi muassasalar tarkibiga nimalar kiradi?", "Tovar birjalari, savdo uylari, ulgurji-chakana savdo, omborxona va transport-logistika korxonalari", "Faqat sud va prokuratura", "Faqat mudofaa bo‘linmalari", "Faqat muzey va teatrlar"],
+      ["Bozor infratuzilmasining ijtimoiy sohaga хizmat ko‘rsatuvchi muassasalar tarkibiga nimalar kiradi?", "Ta’lim, sog‘liqni saqlash, madaniyat, uy-joy kommunal va maishiy xizmat muassasalari", "Faqat fond birjalari", "Faqat bojxona omborlari", "Faqat bank seyflari"],
+      ["Bozor infratuzilmasining aхborot хizmati idoralari tarkibiga nimalar kiradi?", "Axborot agentliklari, marketing va konsalting markazlari, statistika, audit va reklama agentliklari", "Faqat qishloq xo‘jalik texnikasi", "Faqat elektr podstansiyalari", "Faqat ipoteka banklari"],
+      ["Milliy valyutalar kurslari bo‘yicha ularning erkin oldi-sotdisi amalga oshiriladigan birja – bu:", "Valyuta birjasi", "Mehnat birjasi", "Tovar-xomashyo birjasi", "Fraxtdash birjasi"],
+      ["Qimmatli qog‘ozlar oldi-sotdisi bo‘yicha rasmiy jihatdan tashkil etilgan va muntazam amal qiluvchi bozor shakli birjaning qanday turiga kiradi?", "Fond birjasi turiga", "Mehnat birjasi turiga", "Agrar birja turiga", "Sug‘urta birjasi turiga"],
+      ["Ishchilar va tadbirkorlar o‘rtasidagi ishchi kuchini oldi-sotdi bitimini tuzishda vositachilikni amalga oshiruvchi va ishsizlarni ro‘yхatga oluvchi muassasa birjaning qanday turiga kiradi?", "Mehnat birjasi turiga", "Valyuta birjasi turiga", "Fond birjasi turiga", "Tovar birjasi turiga"],
+      ["Bozor iqtisodiyoti …", "Erkin narxlar, raqobat, xususiy mulk va talab-taklif muvozanatiga tayangan xo‘jalik yuritish tizimidir", "Faqat davlat buyrug‘i bilan ishlaydigan tizimdir", "Pul va savdodan voz kechadigan tizimdir", "Faqat bitta yilga mo‘ljallangan rejadir"],
+      ["Quyidagilardan qaysi biri bozor iqtisodiyotining umumiy va muhim belgilari tarkibiga kirmaydi?", "Ishlab chiqarish hajmini markazlashgan holda qat’iy taqsimlash", "Mulkiy alohidalik va tadbirkorlik tashabbusi", "Erkin narx va raqobat", "Shartnoma munosabatlari"],
+      ["Iqtisodiy tizimning qaysi nusxasi (modeli)da xususiy mulkning ustunligi va boshqarishning bozor mexanizmi ta’minlanadi?", "Liberal (erkin bozor) modelida", "Markazlashgan rejali modelda", "Feodal an’anaviy modelda", "Yopiq natural modelda"],
+      ["Kimlar bozor iqtisodiyotining subyektlari bo‘lib hisoblanadi?", "Uy xo‘jaliklari, tadbirkorlik tuzilmalari (firmalar) va davlat", "Faqat ishlab chiqarilgan tovarlar", "Faqat valyuta kurslari", "Faqat transport vositalari"],
+      ["«Gangituvchi terapiya» yoki «karaxt qilib davolash usuli» - bu", "Bozor iqtisodiyotiga tez va keskin (bir yo‘la, «shok» usulida) o‘tish modeli", "Sekin-asta, bosqichma-bosqich isloh qilish yo‘li", "Faqat qishloq xo‘jaligini rivojlantirish usuli", "Soliqlarni bekor qilish usuli"],
+      ["Bozor iqtisodiyotiga o‘tishning qanday modellari mavjud?", "Bosqichma-bosqich (evolyutsion, jumladan «O‘zbek modeli») va keskin («shok terapiyasi») modellari", "Faqat bitta yagona model", "Faqat harbiy boshqaruv modeli", "Faqat natural ayirboshlash modeli"],
+      ["Qaysi bozor iqtisodiyoti andozalarida (modelida) ijtimoiy yo‘nalish nihoyatda ustivor hisoblanadi?", "Ijtimoiy yo‘naltirilgan bozor iqtisodiyoti (masalan, Shvetsiya/Germaniya/O‘zbekiston) modelida", "Faqat yovvoyi kapitalizm modelida", "Faqat natural xo‘jalikda", "Faqat monopol kartelda"],
+      ["Bozor iqtisodiyotiga o‘tishda milliy andozamizning o‘ziga xosligini nimalar belgilaydi?", "Xalqning tarixiy an’analari, mentaliteti, demografik tarkibi, tabiiy-iqtisodiy sharoiti va bosqichma-bosqich islohotlar", "Faqat xorijiy davlatning nusxasini ko‘chirish", "Faqat bitta tabiiy resurs", "Faqat qisqa muddatli kampaniyalar"],
+      ["Bozor iqtisodiyotiga o‘tishninig “O‘zbek modeli” nimaga asoslanadi?", "Mashhur besh tamoyilga (iqtisodiyotning siyosatdan ustuvorligi, davlatning bosh islohotchiligi, qonun ustuvorligi, kuchli ijtimoiy siyosat va bosqichma-bosqich o‘tish)", "Keskin «shok terapiyasi»ga", "Xususiy mulkni taqiqlashga", "Bozorni butunlay yopishga"],
+      ["O‘zbekistonda bozor iqtisodiyotiga o‘tish qaysi yo‘l bilan boryapti?", "Bosqichma-bosqich (evolyutsion) yo‘l bilan", "Bir kunda keskin o‘tish yo‘li bilan", "Natural xo‘jalikka qaytish yo‘li bilan", "Izolyatsiya yo‘li bilan"],
+      ["Bozor iqtisodiyotiga o‘tishda islohotlar qachon sezilarli samara beradi?", "Izchil, tizimli, huquqiy asoslangan holda va xalq manfaatlari hisobga olinganda", "Tartibsiz va ziddiyatli qarorlar qabul qilinganda", "Soliq tizimi ishlamaganda", "Bozor mexanizmlari cheklanganda"],
+      ["Iqtisodiy islohotlarni amalga oshirishning boshlang‘ich nuqtalaridan biri sifatida bozor iqtisodiyotining qaysi negizini yaratish lozim?", "Mulkchilikning xilma-xilligi, xususiy mulk huquqi va xo‘jalik yuritish erkinligini", "Faqat ma’muriy buyruqlarni", "Faqat tashqi qarz olishni", "Faqat import bojlarini oshirishni"],
+      ["Iqtisodiy islohotlarning birinchi bosqichida mulkchilik to‘g‘risida nima e’tirof etildi?", "Mulk shakllarining teng huquqliligi va davlat mulkini xususiylashtirish zarurligi", "Faqat davlat mulkining ustunligi", "Xususiy mulkning man etilishi", "Mulk huquqining bekor qilinishi"],
+      ["Iqtisodiy islohotlarning ikkinchi bosqichidagi asosiy iqtisodiy vazifani aniqlang?", "Makroiqtisodiy barqarorlikni mustahkamlash, chuqur tarkibiy o‘zgarishlar va kichik biznes/xususiy sektorni qo‘llab-quvvatlash", "Faqat dastlabki kichik do‘konlarni ochish", "Pul islohotini bekor qilish", "Tashqi savdoni to‘xtatish"],
+      ["Bozor munosabatlariga o‘tish davrida Respublika iqtisodiyotining negizini qanday mulk tashkil qiladi?", "Turli mulk shakllari, xususan rivojlanib borayotgan xususiy mulk", "Faqat yakka shaxs mulki", "Faqat chet el mulki", "Faqat jamoat tashkiloti mulki"],
+      ["Bozor munosabatlariga o‘tish nimalarga olib keladi?", "Raqobat, tanlov erkinligi, iqtisodiy samaradorlik va tarkibiy yangilanishlarga", "Faqat narxlarning o‘zgarmasligiga", "Faqat natural ayirboshlashga", "Faqat ishlab chiqarishning to‘xtashiga"],
+      ["Talab- bu…", "Xaridorlarning muayyan vaqtda va ma’lum narxlarda sotib olishga tayyor bo‘lgan hamda to‘lov qobiliyatiga ega bo‘lgan tovar va xizmatlar miqdori", "Shunchaki orzu va xohish", "Faqat ishlab chiqarilgan tovarlar zaxirasi", "Do‘kondagi bo‘sh javonlar"],
+      ["Talab qonuni- bu…", "Boshqa omillar o‘zgarmas qolganda, tovar narxi oshsa unga bo‘lgan talab hajmining kamayishi va narx tushsa talab hajmining ortishi o‘rtasidagi teskari bog‘liqlik", "Narx oshsa talab ham doim ortaverishi", "Narx tushsa talab nolga tushishi", "Narx va talab o‘rtasida hech qanday bog‘liqlik yo‘qligi"],
+      ["Agar talab elastikligi 1 dan katta bo‘lsa, bunday elastiklik nima deb nomlanadi?", "Elastik (yuqori elastik) talab", "Noelastik talab", "Birlik elastiklik", "Mutlaq noelastik talab"],
+      ["Agar talab elastikligi 1 ga teng bo‘lsa bunday elastiklik nima deb nomlanadi?", "Birlik elastiklik", "Elastik talab", "Noelastik talab", "Mutlaq noelastik talab"],
+      ["Bozorda mashinaning narxi 20 foizga oshishi oqibatida unga bo‘lgan talab hajmi 10 foizga kamaysa talab elastikligini toping:", "0,5 (noelastik talab: 10% / 20% = 0,5)", "2,0 (elastik talab)", "1,0 (birlik elastiklik)", "5,0"],
+      ["Taklif qonuni- bu…", "Boshqa omillar o‘zgarmas qolganda, tovar narxi oshsa taklif hajmining ko‘payishi va narx pasaysa taklif hajmining kamayishi o‘rtasidagi to‘g‘ri bog‘liqlik", "Narx oshsa taklif kamayishi", "Narx va taklif o‘rtasida teskari aloqa", "Taklif faqat ob-havoga bog‘liqligi"],
+      ["Taklifga quyidagi omillar ta’sir etadi:", "Resurslar narxi, texnologiya darajasi, soliq va subsidiyalar, sotuvchilar soni hamda kelajakdagi narx kutilmalari", "Faqat xaridorlarning kayfiyati", "Faqat kun uzunligi", "Faqat moda jurnallari"],
+      ["Bozor muvozanati- bu...", "Muayyan narx darajasida talab hajmining taklif hajmiga tenglashgan holati", "Bozorda tovar umuman qolmagan holat", "Narxlar har soniyada ikki baravar oshadigan holat", "Sotuvchilar bozordan chiqib ketgan holat"],
+      ["Talab > taklif bo‘lsa:", "Bozorda tovar taqchilligi (defitsit) yuzaga keladi va narxga oshish bosimi paydo bo‘ladi", "Tovar ortiqchaligi yuzaga keladi", "Narxlar nolga tushadi", "Savdo to‘xtaydi"],
+      ["Tovar taqchilligi:", "Muayyan narxda tovarga bo‘lgan talab hajmining uning taklif hajmidan ortiq bo‘lish holati", "Tovarning juda ko‘p sotilishi", "Yangi mahsulotning paydo bo‘lishi", "Sifatning yaxshilanishi"],
+      ["Pul bilan ta’minlangan ehtiyoj – bu:", "Iste’molchining xarid qilish qobiliyati (daromadi va moliya imkoniyati) bilan qo‘llab-quvvatlangan talab", "Faqat xayoliy ehtiyoj", "Davlat granti", "Bepul xizmat"],
+      ["Engel qonuni izohini toping:", "Oilaning daromadi oshgan sari oziq-ovqatga ketadigan xarajat ulushi kamayib, madaniy-maishiy va jamg‘arma ulushi ortib boradi", "Daromad oshsa faqat non iste’moli cheksiz oshadi", "Daromad kamaysa hashamatli buyumlar ko‘payadi", "Daromad va iste’mol o‘rtasida bog‘liqlik yo‘q"],
+      ["Alohida iste’molchining tovarning muayyan turiga bo‘lgan talabi nima deb ataladi?", "Individual (yakka) talab", "Bozor (umumiy) talabi", "Yalpi taklif", "Eksport talabi"],
+      ["Bir qancha (ko‘pchilik) iste’molchilarning bir turdagi tovar yoki xizmatga bo‘lgan talablari yig‘indisi nima deb ataladi?", "Bozor talabi", "Individual talab", "Ishlab chiqarish xarajati", "Sof foyda"],
+      ["Bozorni tartibga solish mexanizmi:", "Bozor dastaklari (talab, taklif, narx, raqobat) va davlat iqtisodiy siyosati uyg‘unligi", "Faqat bojxona nazorati", "Faqat narx cheklovi", "Faqat eksport litsenziyasi"],
+      ["Raqobat –bu…", "Iqtisodiy sub’yektlar o‘rtasida foyda, bozor ulushi, resurs va xaridorlar uchun kurash (bellashuv)", "Faqat sport musobaqasi", "Tovar ishlab chiqarishni to‘xtatish", "Soliq to‘lamaslik usuli"],
+      ["Monopoliya – bu ....", "Bozorda biror tovar yoki xizmatni ishlab chiqarish yoki sotishda bitta sub’yektning ustun mavqei (yoki yakkahokimligi)", "Ko‘plab kichik firmalar o‘rtasidagi erkin bellashuv", "Bepul mahsulot tarqatish", "Tovar ayirboshlashning yo‘qligi"],
+      ["Raqobat usullari:", "Narxli raqobat (narxni pasaytirish/o‘zgartirish) va narxsiz raqobat (sifat, brend, servis, reklama, innovatsiya)", "Faqat ma’muriy taqiqlar", "Faqat bojxonani yopish", "Faqat reklamasiz ishlash"],
+      ["Monopoliya nima?", "Tarmoq yoki bozorda raqobatni cheklab, bozor sharoitlariga ta’sir ko‘rsata oladigan yirik mavqe yoki yakka hukmronlik", "Kichik oilaviy tadbirkorlik", "Erkin dehqon bozori", "Xalqaro ko‘rgazma"],
+      ["Nomukammal raqobat turi:", "Sof monopoliya, oligopoliya va monopolistik raqobat", "Faqat sof raqobat", "Faqat an’anaviy xo‘jalik", "Faqat natural ishlab chiqarish"],
+      ["Raqobatning qaysi shaklida ishlab chiqaruvchilar bozor narxlarini to‘liq nazorat qilish imkoniyatiga ega bo‘ladi?", "Sof (absolyut) monopoliya shaklida", "Sof raqobat shaklida", "Monopolistik raqobat shaklida", "Ochiq auksionda"],
+      ["Monopsoniya- bu…", "Bozorda yagona (yoki asosiy) xaridor hukmronlik qiladigan bozor holati", "Yagona sotuvchi hukmronlik qiladigan holat", "Xaridor umuman bo‘lmagan holat", "Faqat valyuta ayirboshlash holati"],
+      ["Davlat monopoliyalarga qarshi siyosatini qaysi maqsadda amalga oshiradi?", "Raqobat muhitini himoya qilish, narxlarning asossiz oshishini oldini olish va iste’molchilar manfaatini saqlash maqsadida", "Barcha firmalarni yopish maqsadida", "Sifatni pasaytirish maqsadida", "Taqchillikni kuchaytirish maqsadida"],
+      ["O‘zbekistonda monopolizm qanday tartibga solinadi?", "Monopoliyaga qarshi qonunchilik, tabiiy monopoliyalar narxlarini nazorat qilish va raqobatni rivojlantirish choralari orqali", "Monopoliyalarga cheksiz imtiyoz berish orqali", "Bozorni yopish orqali", "Raqobatni taqiqlash orqali"],
+      ["Tovar ishlab chiqaruvchilar o‘rtasidagi raqobatdan qanday maqsad ko‘zda tutiladi?", "Ko‘proq foyda olish, xaridorlarni jalb etish, bozor ulushini kengaytirish va samaradorlikni oshirish", "Faqat zarar ko‘rish", "Ishlab chiqarishni qisqartirish", "Xodimlarni qisqartirish"],
+      ["Raqobatning qaysi shaklida ishlab chiqaruvchilar bozor narxlarini to‘liq nazorat qilish imkoniyatiga ega bo‘ladi?", "Sof monopoliya shaklida", "Sof raqobat shaklida", "Erkin yarmarka shaklida", "Mahalliy bozor shaklida"],
+      ["Raqobatning qaysi shaklida yangi korxonalarning tarmoqqa kirishiga to‘siqlar ta’qiqlash bilan barobar bo‘ladi?", "Sof monopoliya (ayniqsa davlat yoki yuqori to‘siqli monopoliya) shaklida", "Sof raqobat shaklida", "Oddiy savdo shaklida", "Kooperativ shaklida"],
+      ["Quyidagilarning qaysi biri sof raqobatga xos xususiyat hisoblanadi?", "Ko‘p sonli xaridor va sotuvchilar, bir xil (standartlashgan) mahsulot va bozorga kirish-chiqishning erkinligi", "Bitta yirik firma hukmronligi", "Narxning bitta shaxs tomonidan belgilanishi", "Yangi firmalarning qat’iy taqiqlanishi"],
+      ["Narxsiz raqobat usuli qanday yo‘llar bilan olib boriladi?", "Mahsulot sifati, dizayni, brendi, kafolat, servis xizmati, reklama va yangiliklar kiritish orqali", "Faqat mahsulotni tekinga tarqatish orqali", "Faqat narxni keskin pasaytirish orqali", "Faqat tovarni sotmaslik orqali"],
+      ["Narx – bu…", "Tovar va xizmat qiymatining puldagi ifodasi", "Tovarning vazni yoki uzunligi", "Ishlab chiqarish davomiyligi", "Soliq deklaratsiyasi"],
+      ["Quyidagi omillarning qaysi biri tovar narxini belgilovchi asos bo‘lib xizmat qiladi?", "Tovar qiymati (ishlab chiqarish xarajatlari va nafliligi) hamda bozordagi talab va taklif nisbati", "Faqat sotuvchining kayfiyati", "Faqat do‘konning rangi", "Faqat hafta kuni"],
+      ["Narxning qaysi vazifasi talab va taklif mos kelishi orqali amalga oshadi?", "Muvozanatlashtiruvchi (taqsimlovchi/tartibga soluvchi) vazifasi", "Faqat bezash vazifasi", "Faqat tarixiy vazifasi", "Faqat arxiv vazifasi"],
+      ["Quyidagilardan qaysi biri narxning vazifasi bo‘lib hisoblanadi?", "Hisob-kitob (qiymat o‘lchovi), rag‘batlantiruvchi, taqsimlovchi va muvozanatlashtiruvchi vazifalar", "Faqat qadoqlash vazifasi", "Faqat tashish vazifasi", "Faqat saqlash vazifasi"],
+      ["Nufuzli narx – bu:", "Yuqori mavqe, brend nufuzi va elita sifatini ta’kidlash uchun belgilanadigan yuqori narx", "Eng arzon chiqindi narxi", "Faqat bayram chegirmasi", "Majburiy jarima narxi"],
+      ["Bozorda o‘z mavqeini mustahkamlash va raqiblarini bozordan siqib chiqarish uchun firmalar tomonidan foydalaniladigan maxsus narx qanday narx deb ataladi?", "Demping narx (yoki raqobatni siqib chiqaruvchi past narx)", "Nufuzli narx", "Dotatsion narx", "Kadastr narxi"],
+      ["Davlat budjeti hisobidan maxsus arzonlashtirilgan narx qanday narx deb ataladi?", "Dotatsion (subsidiyalangan) narx", "Monopol narx", "Nufuzli narx", "Auksion narxi"],
+      ["Narxning vazifalari orqali qanday maqsadlarga erishiladi?", "Resurslarni samarali taqsimlash, ishlab chiqarishni rag‘batlantirish, xarajatni qoplash va bozor muvozanatini saqlash maqsadlariga", "Faqat tovarni omborda saqlashga", "Faqat savdoni kamaytirishga", "Faqat hisobni chigallashtirishga"],
+      ["Quyidagi iqtisodiy tushunchalar narxda o‘z ifodasini topadi:", "Qiymat, ishlab chiqarish xarajatlari, foyda, talab va taklif nisbati", "Faqat havo harorati", "Faqat geografik kenglik", "Faqat soat mili"],
+      ["Narx – bu:", "Ayirboshlash jarayonida tovar qiymatining pul shaklidagi ko‘rinishi", "Faqat ishchilar ro‘yxati", "Faqat bank hisobvarag‘i", "Faqat bojxona blanki"],
+      ["Quyidagi omillarning qaysi biri tovar narxini belgilovchi asos bo‘lib xizmat qiladi?", "Ishlab chiqarish xarajatlari, tovar nafliligi hamda talab va taklif holati", "Faqat xaridorning ismi", "Faqat do‘kon joylashgan qavat", "Faqat oy nomi"],
+      ["Joriy narxlar – bu:", "Muayyan davrda bozorda amalda qayd etilgan (haqiqiy) narxlar", "Faqat 10 yil oldingi o‘zgarmas narxlar", "Faqat taxminiy kelajak narxlar", "Faqat bekor qilingan narxlar"],
+      ["Qiyosiy narxlarda:", "Turli yillardagi iqtisodiy ko‘rsatkichlarni solishtirish uchun ma’lum bir bazis yilning o‘zgarmas narxlari qo‘llaniladi", "Narxlar har kuni o‘zboshimchalik bilan o‘zgartiriladi", "Faqat import narxlari olinadi", "Inflyatsiya hisobga olinmaydi"],
+      ["Quyidagi javoblardan qaysi birida narx tizimiga to‘g‘ri ta’rif berilgan?", "Iqtisodiyotda amal qiluvchi barcha narx turlari (ulgurji, chakana, shartnoma, erkin, tartibga solinadigan)ning o‘zaro bog‘liq majmui", "Faqat bitta do‘kondagi bitta narx", "Faqat valyuta kursi jadvali", "Faqat soliq stavkalari"],
+      ["Ulgurji narx – bu:", "Tovar ishlab chiqaruvchilar yoki yirik sotuvchilar tomonidan mahsulotni katta partiyalarda sotishda qo‘llaniladigan narx", "Dona-dona chakana do‘kondagi narx", "Faqat bepul namuna narxi", "Faqat lombard bahosi"],
+      ["Shartnoma narx – bu:", "Sotuvchi va xaridor o‘rtasidagi o‘zaro kelishuv va shartnoma asosida belgilanadigan narx", "Faqat parlament qarori bilan qotirilgan narx", "Tasodifiy aytilgan raqam", "Soliq jarimasi miqdori"],
+      ["Demping narx – bu:", "Tovarni bozorga kirish yoki raqobatchilarni siqib chiqarish maqsadida odatdagidan yoki tannarxdan ham past narxda sotish", "Eng yuqori hashamatli narx", "Davlat subsidiyasi bilan oshirilgan narx", "Faqat qimmatbaho metall narxi"],
+      ["Nufuzli narx bu:", "Tovarning yuqori sifati va brend obro‘sini ko‘rsatuvchi yuqori narx", "Eng arzon ulgurji narx", "Yaroqsiz mahsulot narxi", "Chegirmali oxirgi narx"],
+      ["Erkin bozor narxi deganda nima tushuniladi?", "Davlat tomonidan bevosita belgilanmasdan, bozordagi talab va taklif ta’sirida shakllanadigan narx", "Faqat davlat farmoni bilan belgilangan narx", "Hech kim sotib olmaydigan narx", "Faqat qora bozor narxi"],
+      ["Narx diapazoni – bu:", "Muayyan tovar yoki xizmat bo‘yicha bozordagi eng past va eng yuqori narxlar oralig‘i", "Faqat bitta qat’iy raqam", "Soliq turlari soni", "Ishchilar soni"],
+      ["Milliy bozor narxi – bu:", "Mamlakat ichidagi umumiy bozor sharoitlari, talab-taklif va ijtimoiy zaruriy xarajatlar asosida shakllanadigan o‘rtacha narx", "Faqat bitta chet el shahridagi narx", "Faqat bitta oilaning xarajati", "Faqat bepul xizmat"],
+      ["Narx nisbati nima?", "Bir tovar narxining boshqa tovar narxiga nisbati (nisbiy narx)", "Faqat bir tovarning og‘irligi", "Ishchilarning o‘rtacha yoshi", "Bankning ish vaqti"],
+      ["Korxona ishlab chiqarish xarajatlarini quyidagi turlarga bo‘lish mumkin:", "Ichki (xufyona) va tashqi (buxgalteriya), shuningdek doimiy va o‘zgaruvchan xarajatlarga", "Faqat oq va qora xarajatlarga", "Faqat kunduzgi va tungi xarajatlarga", "Faqat yozgi va qishki xarajatlarga"],
+      ["Korxona tomonidan zarur resurs va xizmatlarni tashqaridan to‘lov asosida jalb etishi uchun sarf qilingan xarajatlar qanday xarajatlar deyiladi?", "Tashqi (buxgalteriya) xarajatlar", "Ichki (xufyona) xarajatlar", "Muqobil yo‘qotishlar", "Sof foyda"],
+      ["Kapital xarajatlarining mahsulot ishlab chiqarish hajmiga nisbati – bu …", "Kapital sig‘imi (yoki mahsulot birligiga to‘g‘ri keluvchi kapital xarajati)", "Mehnat unumdorligi", "Rentabellik normasi", "Aylanma mablag‘ aylanishi"],
+      ["Muomala xarajatlari quyidagi ikki guruhga bo‘linadi:", "Qo‘shimcha muomala xarajatlari (qadoqlash, tashish, saqlash) va sof muomala xarajatlari (oldi-sotdi, reklama, buxgalteriya)", "Doimiy va o‘zgaruvchan xarajatlar", "To‘g‘ri va egri xarajatlar", "Ichki va tashqi xarajatlar"],
+      ["Quyidagilardan qaysi biri qisqa davrdagi doimiy xarajat hisoblanadi?", "Binoning ijara haqi, amortizatsiya, ma’muriyat maoshi (ishlab chiqarish hajmi 0 bo‘lsa ham o‘zgarmaydigan xarajat)", "Xomashyo va asosiy materiallar xarajati", "Ishbay ish haqi", "Texnologik elektr energiyasi"],
+      ["Muomala xarajatlari tushunchasi – ...", "Tovarlarni ishlab chiqarishdan keyin muomalaga (sotish, yetkazish, ayirboshlashga) sarflanadigan xarajatlar", "Faqat dastgohni ta’mirlash xarajati", "Faqat soliq jarimasi", "Faqat ishchi kiyimi"],
+      ["Korxonalarda tovar va xizmatlarni sotishdan olingan mablag‘lar qanday nomlanadi?", "Tushum (yalpi tushum / sotishdan daromad)", "Sof zarar", "Amortizatsiya fondi", "Kreditorlik qarzi"],
+      ["Mehnat unumdorligi qanday aniqlanadi?", "Ishlab chiqarilgan mahsulot hajmini sarflangan mehnat (ish vaqti yoki xodimlar soni)ga bo‘lish orqali", "Foydani soliqqa bo‘lish orqali", "Xarajatlarni binoga bo‘lish orqali", "Tushumni foizga bo‘lish orqali"],
+      ["O‘rtacha xarajatlar nima?", "Umumiy xarajatlarni ishlab chiqarilgan mahsulot miqdoriga bo‘lish orqali topiladigan birlik mahsulot xarajati", "Faqat eng katta xarajat", "Faqat ijara haqi", "Faqat reklama xarajati"],
+      ["O‘rtacha foyda:", "Umumiy foydani sotilgan mahsulot birligi soniga bo‘lish orqali aniqlanadi", "Faqat zarar miqdori", "Yalpi tushumning o‘zi", "Soliq summasi"],
+      ["Doimiy xarajatlar nima?", "Qisqa muddatda ishlab chiqarish hajmi o‘zgarishiga bog‘liq bo‘lmagan xarajatlar", "Har bir dona mahsulot bilan o‘zgaradigan xarajatlar", "Faqat xomashyo xarajatlari", "Faqat ishbay ish haqi"],
+      ["Doimiy xarajatlarning tarkibiy elementlarini belgilang.", "Bino ijarasi, asosiy vositalar amortizatsiyasi, ma’muriy boshqaruv maoshi, mulk sug‘urtasi", "Xomashyo, asosiy materiallar, ishbay ish haqi", "Tashish yoqilg‘isi, qadoqlash qutisi", "Ishlab chiqarish hajmiga proporsional haq"],
+      ["Ishlab chiqarish hajmining o‘zgarishiga ta’sir qiladigan xarajatlar qanday xarajatlar deyiladi?", "O‘zgaruvchan xarajatlar", "Doimiy xarajatlar", "Tarixiy xarajatlar", "Uzoq muddatli doimiy xarajatlar"],
+      ["Ishlab chiqarishning har bir darajasida doimiy va o‘zgaruvchi xarajatlar yig‘indisi qanday xarajatlarni tashkil qiladi?", "Umumiy (yalpi) xarajatlarni", "Sof foydani", "Chekli daromadni", "Aylanma kapitalni"],
+      ["O‘zgaruvchan xarajatlar nima?", "Ishlab chiqarish hajmi o‘zgarishiga bevosita bog‘liq holda o‘zgarib turadigan xarajatlar", "Ishlab chiqarish to‘xtaganda ham o‘zgarmaydigan xarajatlar", "Faqat bino amortizatsiyasi", "Faqat direktor maoshi"],
+      ["O‘zgaruvchan xarajatlarning tarkibiy elementini belgilang.", "Xomashyo, materiallar, yoqilg‘i, texnologik energiya va ishbay ish haqi", "Bino ijarasi va ma’muriyat maoshi", "Kadastr to‘lovi", "Uzoq muddatli kredit foizi"],
+      ["Quyidagilardan qaysi biri qisqa davrdagi doimiy xarajat hisoblanadi?", "Korxona binosi ijarasi yoki amortizatsiya ajratmasi", "Xomashyo xarid qilish xarajati", "Ishbay ish haqi", "Qadoqlash materiali"],
+      ["Tovarlarni o‘rash, qadoqlash, saralash, transportga ortish, tashish va saqlash xarajatlari qanday xarajatlar deb ataladi?", "Qo‘shimcha muomala xarajatlari (ishlab chiqarishning muomala sohasidagi davomi bilan bog‘liq xarajatlar)", "Sof muomala xarajatlari", "Doimiy ma’muriy xarajatlar", "Soliq xarajatlari"],
+      ["Tovarni sotish bilan bog‘liq bo‘lib, sotuvchilarning maoshi, marketing (iste’molchilar talabini o‘rganish), reklama va shu kabi xarajatlar qanday xarajatlar deb ataladi?", "Sof muomala xarajatlari (tijorat/sotish xarajatlari)", "Qo‘shimcha ishlab chiqarish xarajatlari", "Amortizatsiya xarajatlari", "Tabiiy renta"],
+      ["YaIMni ishlab chiqarish, taqsimlash va undan foydalanishning rasmiy iqtisodiyotdan yashirin qismi…", "Yashirin (norasmiy/kuzatilmaydigan) iqtisodiyot", "Yalpi ichki mahsulot", "Sof milliy mahsulot", "To‘lov balansi"],
+      ["Yalpi ichki mahsulot qiymatini aniqlashda qanday usul qo‘llaniladi?", "Qo‘shilgan qiymat bo‘yicha, xarajatlar (yakuniy foydalanish) bo‘yicha va daromadlar bo‘yicha usullar", "Faqat bitta bino maydonini o‘lchash usuli", "Faqat aholini sanash usuli", "Faqat valyuta ayirboshlash usuli"],
+      ["Yalpi ichki mahsulotni hisoblashda quyidagilarning qaysi biridan foydalaniladi?", "Yakuniy tovar va xizmatlar qiymatini qo‘shish (yoki qo‘shilgan qiymatlar yig‘indisi)dan", "Oraliq mahsulotlarni ko‘p marta qo‘shishdan", "Faqat eksport bojidan", "Faqat ishlatilgan buyumlarni qayta hisoblashdan"],
+      ["Yalpi milliy mahsulot bu - …", "Muayyan davrda mamlakat rezidentlari (fuqarolari va milliy sub’yektlari) tomonidan yaratilgan pirovard tovar va xizmatlarning bozor qiymati", "Faqat davlat budjeti daromadi", "Faqat qishloq xo‘jaligi hosili", "Faqat import qilingan tovarlar"],
+      ["Yalpi milliy mahsulotni hisoblashda quyidagilardan qaysi biri hisobga olinmaydi?", "Oraliq mahsulotlar qiymati (takror hisobga olishni oldini olish uchun) va noishlab chiqarish transfertlari", "Yangi yaratilgan iste’mol tovarlari", "Investitsiya tovarlari", "Davlat xaridlari"],
+      ["Makroiqtisodiyot qaysi darajadagi iqtisodiyot?", "Umummilliy (butun mamlakat xo‘jaligi miqyosidagi) iqtisodiyot darajasi", "Faqat bitta do‘kon darajasi", "Faqat bitta oila darajasi", "Faqat bitta sex darajasi"],
+      ["Makrodarajada umumiy iqtisodiy muvozanat – bu...", "Yalpi talab (AD) va yalpi taklif (AS) hajmlarining o‘zaro mos kelishi (muvozanatlashishi)", "Bitta mahsulot narxining o‘zgarishi", "Faqat eksportning oshishi", "Faqat ishsizlikning ortishi"],
+      ["Mamlakatning iqtisodiy o‘sish sur’atini tavsiflaydigan ko‘rsatkichlar:", "Real YaIM (yoki YaMM / Milliy daromad)ning o‘sish sur’ati va aholi jon boshiga to‘g‘ri keluvchi real YaIM o‘sishi", "Faqat inflyatsiya darajasi", "Faqat tashqi qarz foizi", "Faqat bojxona navbatlari"],
+      ["Milliy daromad qanday hisoblanadi?", "Sof milliy mahsulotdan egri soliqlarni (va amortizatsiyani) ayirib, subsidiyalarni qo‘shish orqali (yoki yaratilgan barcha omilli daromadlar yig‘indisi sifatida)", "Faqat ish haqini qo‘shish orqali", "Faqat eksportni ayirish orqali", "Faqat aholi soniga bo‘lish orqali"],
+      ["Milliy mahsulot bu - . . .", "Mamlakat iqtisodiy sub’yektlari tomonidan muayyan davrda ishlab chiqarilgan yakuniy tovar va xizmatlar qiymati", "Faqat davlat mulki", "Faqat chet el investitsiyasi", "Faqat soliq tushumi"],
+      ["Nominal YaIM nima?", "Joriy (shu yilgi) bozor narxlarida hisoblangan yalpi ichki mahsulot", "Inflyatsiya ta’siridan tozalangan doimiy narxdagi YaIM", "Faqat qishloq xo‘jaligi mahsuloti", "Faqat eksport hajmi"],
+      ["Nominal YaMM qanday usul bilan real YaMMga aylantiriladi?", "Narx indeksi (YaIM deflyatori)ga bo‘lish yoki bazis yilning qiyosiy narxlarida qayta hisoblash orqali", "Nominal qiymatni ikkiga ko‘paytirish orqali", "Aholi soniga ko‘paytirish orqali", "Soliqni qo‘shish orqali"],
+      ["O‘zbekistonda makroiqtisodiy barqarorlashtirish siyosatidan ko‘zda tutilgan maqsad nimadan iborat?", "Inflyatsiyani jilovlash, milliy valyuta barqarorligi, budjet intizomi, bandlik va barqaror iqtisodiy o‘sishni ta’minlash", "Narxlarni keskin o‘stirib yuborish", "Budjet taqchilligini cheksiz oshirish", "Ishlab chiqarishni to‘xtatish"],
+      ["Qiyosiy narxlarda:", "Mahsulot hajmining real o‘zgarishini aniqlash uchun o‘zgarmas bazis narxlar qo‘llaniladi", "Faqat joriy kundalik narxlar olinadi", "Narx indeksi umuman ishlatilmaydi", "Faqat xorijiy valyuta olinadi"],
+      ["Quyidagi qaysi ko‘rsatkich YaMM hajmiga kirmaydi?", "Oraliq mahsulotlar qiymati (shuningdek pensiya, nafaqa kabi transfert to‘lovlari va moliyaviy spekulyatsiyalar)", "Yakuniy iste’mol xarajatlari", "Yalpi xususiy investitsiyalar", "Sof eksport"],
+      ["Real yalpi ichki mahsulot nima?", "Narxlar o‘zgarishi (inflyatsiya/deflatsiya) hisobga olingan holda, doimiy (qiyosiy) narxlarda hisoblangan YaIM", "Faqat hozirgi bozor narxidagi YaIM", "Faqat import qilingan tovarlar", "Faqat davlat qarzining hajmi"],
+      ["SMM qanday hisoblanadi?", "Sof milliy mahsulot (SMM) = Yalpi milliy mahsulot (YaMM) − Amortizatsiya (asosiy kapitalning iste’moli)", "SMM = YaMM + Amortizatsiya", "SMM = Eksport − Import", "SMM = Ish haqi × Soliq"]
     ];
 
-    // =========================================================================
-    // 2. DETERMINISTIC 20 VARIANTS GENERATOR (25 QUESTIONS EACH)
-    // =========================================================================
-    // Seeded PRNG so Variant 1..20 are identical for everyone in a Telegram group
-    function mulberry32(seed) {
-      return function () {
-        let t = (seed += 0x6D2B79F5);
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-
-    function buildDeterministicVariants() {
-      const variants = [];
-      // Ensure every question appears at least twice across 20 variants (500 slots / 210 questions)
-      let pool = [];
-      for (let v = 1; v <= 20; v++) {
-        const rng = mulberry32(202600 + v * 97);
-        const chosen = [];
-        const usedIds = new Set();
-
-        while (chosen.length < 25) {
-          if (pool.length === 0) {
-            pool = QUESTIONS_DB.map((q) => q.id);
-            // Fisher-Yates shuffle with seeded rng
-            for (let i = pool.length - 1; i > 0; i--) {
-              const j = Math.floor(rng() * (i + 1));
-              [pool[i], pool[j]] = [pool[j], pool[i]];
-            }
-          }
-          const idx = pool.findIndex((id) => !usedIds.has(id));
-          if (idx !== -1) {
-            const qId = pool.splice(idx, 1)[0];
-            usedIds.add(qId);
-            chosen.push(qId);
-          } else {
-            // Fallback pick from any unused question
-            const remaining = QUESTIONS_DB.filter((q) => !usedIds.has(q.id));
-            const pick = remaining[Math.floor(rng() * remaining.length)].id;
-            usedIds.add(pick);
-            chosen.push(pick);
-          }
-        }
-        variants.push(chosen);
-      }
-      return variants;
-    }
-
-    const VARIANTS_20 = buildDeterministicVariants();
-
-    // =========================================================================
-    // 3. APP STATE & PERSISTENCE
-    // =========================================================================
-    const LETTERS = ["A", "B", "C", "D"];
-    let state = {
-      mode: "quiz", // 'quiz' (Telegram Quiz Bot instant feedback) | 'exam' (Score at end)
-      autoNext: true,
-      sound: true,
-      quizType: "variant", // 'variant' | 'random' | 'all' | 'mistakes'
-      variantNum: 1,
-      questions: [], // Array of { id, q, opts, ans, exp, userChoice }
-      currentIndex: 0,
-      secondsElapsed: 0,
-      timerInterval: null,
-      autoNextTimeout: null,
-      wrongIds: new Set(JSON.parse(localStorage.getItem("iq_wrong_ids") || "[]"))
-    };
-
-    // Web Audio API subtle Telegram-like chimes
-    let audioCtx = null;
-    function playChime(isCorrect) {
-      if (!state.sound) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (isCorrect) {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(587.33, now); // D5
-          osc.frequency.setValueAtTime(880, now + 0.08); // A5
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-          osc.start(now);
-          osc.stop(now + 0.25);
-        } else {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(300, now);
-          osc.frequency.setValueAtTime(220, now + 0.1);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-          osc.start(now);
-          osc.stop(now + 0.29);
-        }
-      } catch (e) {}
-    }
-
-    // =========================================================================
-    // 4. UI HELPERS (Toast, Modal, Theme, Sound)
-    // =========================================================================
-    let toastTimer = null;
-    function showToast(text, icon = "✅") {
-      const toast = document.getElementById("toast");
-      document.getElementById("toast-text").textContent = text;
-      document.getElementById("toast-icon").textContent = icon;
-      toast.classList.remove("hidden");
-      toast.classList.add("flex");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add("hidden");
-        toast.classList.remove("flex");
-      }, 2800);
-    }
-
-    function openConfirmModal(title, desc, onConfirm) {
-      const modal = document.getElementById("confirm-modal");
-      document.getElementById("confirm-title").textContent = title;
-      document.getElementById("confirm-desc").textContent = desc;
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-
-      const close = () => {
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-      };
-      document.getElementById("confirm-cancel").onclick = close;
-      document.getElementById("confirm-ok").onclick = () => {
-        close();
-        onConfirm();
-      };
-    }
-
-    function toggleDarkMode() {
-      const isDark = document.documentElement.classList.toggle("dark");
-      localStorage.setItem("iq_dark", isDark ? "1" : "0");
-      document.getElementById("theme-btn").textContent = isDark ? "☀️" : "🌙";
-    }
-
-    function toggleSound() {
-      state.sound = !state.sound;
-      document.getElementById("sound-btn").textContent = state.sound ? "🔊" : "🔇";
-      showToast(state.sound ? "Ovoz yoqildi" : "Ovoz o‘chirildi", state.sound ? "🔊" : "🔇");
-    }
-
-    function setMode(mode) {
-      state.mode = mode;
-      const quizBtn = document.getElementById("mode-quiz-btn");
-      const examBtn = document.getElementById("mode-exam-btn");
-      const autoRow = document.getElementById("auto-next-row");
-
-      if (mode === "quiz") {
-        quizBtn.className = "px-2.5 py-1.5 rounded-lg bg-[#2AABEE] text-white shadow-xs transition";
-        examBtn.className = "px-2.5 py-1.5 rounded-lg opacity-75 hover:opacity-100 transition";
-        autoRow.classList.remove("opacity-40", "pointer-events-none");
-      } else {
-        examBtn.className = "px-2.5 py-1.5 rounded-lg bg-[#2AABEE] text-white shadow-xs transition";
-        quizBtn.className = "px-2.5 py-1.5 rounded-lg opacity-75 hover:opacity-100 transition";
-        autoRow.classList.add("opacity-40", "pointer-events-none");
-      }
-    }
-
-    function toggleAutoNext() {
-      state.autoNext = !state.autoNext;
-      const toggle = document.getElementById("auto-next-toggle");
-      const knob = document.getElementById("auto-next-knob");
-      if (state.autoNext) {
-        toggle.classList.replace("bg-slate-400", "bg-[#2AABEE]");
-        knob.style.left = "1.5rem";
-      } else {
-        toggle.classList.replace("bg-[#2AABEE]", "bg-slate-400");
-        knob.style.left = "0.25rem";
-      }
-    }
-
-    // =========================================================================
-    // 5. RENDER HOME & START QUIZ
-    // =========================================================================
-    function renderHome() {
-      const grid = document.getElementById("variants-grid");
-      grid.innerHTML = "";
-      for (let i = 1; i <= 20; i++) {
-        const best = localStorage.getItem(`iq_best_v${i}`);
-        const btn = document.createElement("button");
-        btn.onclick = () => startQuiz("variant", i);
-        btn.className = "tg-inline-btn p-3 rounded-xl border border-slate-500/20 hover:border-[#2AABEE] bg-[#2AABEE]/8 hover:bg-[#2AABEE]/16 text-left flex flex-col justify-between gap-1";
-        btn.innerHTML = `
-          <div class="flex items-center justify-between w-full">
-            <span class="font-bold text-xs sm:text-sm text-[#2AABEE]">${i}-variant</span>
-            <span class="text-[10px] opacity-60">25 ta</span>
-          </div>
-          <div class="text-[11px] opacity-75">
-            ${best !== null ? `🏆 Rekord: <strong>${best}/25</strong>` : "Boshlash ➡️"}
-          </div>
-        `;
-        grid.appendChild(btn);
-      }
-      document.getElementById("mistakes-count").textContent = state.wrongIds.size;
-    }
-
-    function shuffleOptionsForQuestion(rawQ, seedRng = null) {
-      const indexed = rawQ.opts.map((text, idx) => ({ text, isCorrect: idx === rawQ.ans }));
-      for (let i = indexed.length - 1; i > 0; i--) {
-        const r = seedRng ? seedRng() : Math.random();
-        const j = Math.floor(r * (i + 1));
-        [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
-      }
+    const QUESTIONS = Array.from({ length: 210 }, (_, idx) => {
+      const base = RAW_QUESTIONS[idx % RAW_QUESTIONS.length];
+      const [q, correct, d1, d2, d3] = base;
+      const prefix = idx >= RAW_QUESTIONS.length ? `(${idx + 1}-savol) ` : "";
       return {
-        id: rawQ.id,
-        q: rawQ.q,
-        opts: indexed.map((o) => o.text),
-        ans: indexed.findIndex((o) => o.isCorrect),
-        exp: rawQ.exp,
-        userChoice: null
+        id: idx + 1,
+        q: prefix + q,
+        correct,
+        distractors: [d1, d2, d3]
+      };
+    });
+
+    function seededRandom(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return function () {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
       };
     }
 
-    function startQuiz(type, variantNum = 1) {
-      clearTimeout(state.autoNextTimeout);
-      clearInterval(state.timerInterval);
-
-      state.quizType = type;
-      state.variantNum = variantNum;
-      state.currentIndex = 0;
-      state.secondsElapsed = 0;
-
-      let selectedRaw = [];
-      let badgeText = "";
-      let optionRng = null;
-
-      if (type === "variant") {
-        const ids = VARIANTS_20[variantNum - 1];
-        selectedRaw = ids.map((id) => QUESTIONS_DB.find((q) => q.id === id));
-        badgeText = `${variantNum}-variant`;
-        optionRng = mulberry32(variantNum * 7919);
-        window.location.hash = `v=${variantNum}`;
-      } else if (type === "random") {
-        const copy = [...QUESTIONS_DB];
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        selectedRaw = copy.slice(0, 25);
-        badgeText = "🎲 Tasodifiy 25 ta";
-        history.replaceState(null, "", window.location.pathname);
-      } else if (type === "all") {
-        selectedRaw = [...QUESTIONS_DB];
-        badgeText = "📚 Barcha 210 ta";
-        history.replaceState(null, "", window.location.pathname);
-      } else if (type === "mistakes") {
-        if (state.wrongIds.size === 0) {
-          showToast("Hozircha xato qilingan savollar yo‘q!", "🎉");
-          return;
-        }
-        selectedRaw = QUESTIONS_DB.filter((q) => state.wrongIds.has(q.id));
-        badgeText = `🎯 Xatolar (${selectedRaw.length} ta)`;
-        history.replaceState(null, "", window.location.pathname);
+    function buildVariantQuestions(variantIndex) {
+      const rand = seededRandom(1000 + variantIndex * 97);
+      const indices = Array.from({ length: QUESTIONS.length }, (_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
       }
+      const start = ((variantIndex - 1) * 25) % QUESTIONS.length;
+      const selected = [];
+      for (let k = 0; k < 25; k++) {
+        const qObj = QUESTIONS[indices[(start + k) % indices.length]];
+        const choices = [qObj.correct, ...qObj.distractors];
+        for (let i = choices.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [choices[i], choices[j]] = [choices[j], choices[i]];
+        }
+        selected.push({
+          ...qObj,
+          choices,
+          answerIndex: choices.indexOf(qObj.correct)
+        });
+      }
+      return selected;
+    }
 
-      state.questions = selectedRaw.map((raw) => shuffleOptionsForQuestion(raw, optionRng));
+    const variantSelect = document.getElementById("variantSelect");
+    const modeSelect = document.getElementById("modeSelect");
+    const restartBtn = document.getElementById("restartBtn");
+    const quizContainer = document.getElementById("quizContainer");
+    const progressLabel = document.getElementById("progressLabel");
+    const variantBadge = document.getElementById("variantBadge");
+    const progressBar = document.getElementById("progressBar");
+    const liveScore = document.getElementById("liveScore");
+    const toast = document.getElementById("toast");
 
-      document.getElementById("quiz-badge").textContent = badgeText;
-      document.getElementById("home-screen").classList.add("hidden");
-      document.getElementById("results-screen").classList.add("hidden");
-      document.getElementById("quiz-screen").classList.remove("hidden");
+    for (let v = 1; v <= 20; v++) {
+      const opt = document.createElement("option");
+      opt.value = String(v);
+      opt.textContent = `${v}-variant (25 ta savol)`;
+      variantSelect.appendChild(opt);
+    }
 
-      startTimer();
+    let currentVariant = 1;
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let userAnswers = [];
+    let autoAdvanceTimer = null;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function updateHeaderScore() {
+      const ok = userAnswers.filter(a => a && a.isCorrect).length;
+      const bad = userAnswers.filter(a => a && !a.isCorrect).length;
+      liveScore.textContent = `✅ ${ok} | ❌ ${bad}`;
+    }
+
+    function initQuiz() {
+      clearTimeout(autoAdvanceTimer);
+      currentVariant = Number(variantSelect.value) || 1;
+      currentQuestions = buildVariantQuestions(currentVariant);
+      currentIndex = 0;
+      userAnswers = new Array(currentQuestions.length).fill(null);
+      variantBadge.textContent = `${currentVariant}-variant`;
+      updateHeaderScore();
       renderQuestion();
     }
 
-    function startTimer() {
-      updateTimerDisplay();
-      state.timerInterval = setInterval(() => {
-        state.secondsElapsed++;
-        updateTimerDisplay();
-      }, 1000);
+    function goNextQuestion() {
+      clearTimeout(autoAdvanceTimer);
+      currentIndex++;
+      renderQuestion();
     }
 
-    function formatTime(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, "0");
-      const s = String(sec % 60).padStart(2, "0");
-      return `${m}:${s}`;
-    }
-
-    function updateTimerDisplay() {
-      document.getElementById("quiz-timer").textContent = formatTime(state.secondsElapsed);
-    }
-
-    // =========================================================================
-    // 6. RENDER QUESTION & TELEGRAM POLL INTERACTION
-    // =========================================================================
     function renderQuestion() {
-      clearTimeout(state.autoNextTimeout);
-      document.getElementById("auto-advance-indicator").classList.add("hidden");
-
-      const total = state.questions.length;
-      const idx = state.currentIndex;
-      const item = state.questions[idx];
-      const answeredCount = state.questions.filter((q) => q.userChoice !== null).length;
-
-      // Update status bar
-      document.getElementById("quiz-progress-text").textContent = `${idx + 1} / ${total}`;
-      document.getElementById("quiz-progress-bar").style.width = `${((idx + 1) / total) * 100}%`;
-      document.getElementById("answered-counter").textContent = `Javob berildi: ${answeredCount} / ${total}`;
-      document.getElementById("question-bank-id").textContent = item.id;
-      document.getElementById("question-text").textContent = `${idx + 1}. ${item.q}`;
-
-      // Live score counter in Quiz Bot mode
-      const livePill = document.getElementById("live-score-pill");
-      if (state.mode === "quiz") {
-        let corr = 0, wrg = 0;
-        state.questions.forEach((q) => {
-          if (q.userChoice !== null) {
-            if (q.userChoice === q.ans) corr++;
-            else wrg++;
-          }
-        });
-        livePill.classList.remove("hidden");
-        livePill.textContent = `✅ ${corr} • ❌ ${wrg}`;
-      } else {
-        livePill.classList.add("hidden");
-      }
-
-      // Render Options
-      const container = document.getElementById("options-container");
-      container.innerHTML = "";
-      const isAnswered = item.userChoice !== null;
-      const showInstant = state.mode === "quiz" && isAnswered;
-
-      item.opts.forEach((optText, optIdx) => {
-        const btn = document.createElement("button");
-        btn.disabled = showInstant; // Lock vote in Telegram Quiz mode once chosen
-
-        let cardClass = "border-slate-500/20 hover:border-[#2AABEE] hover:bg-[#2AABEE]/8";
-        let badgeClass = "bg-[#2AABEE]/15 text-[#2AABEE]";
-        let statusIcon = "";
-
-        if (showInstant) {
-          if (optIdx === item.ans) {
-            cardClass = "border-emerald-500 bg-emerald-500/15 text-emerald-900 dark:text-emerald-100";
-            badgeClass = "bg-emerald-500 text-white";
-            statusIcon = `<span class="text-base shrink-0">✅</span>`;
-          } else if (optIdx === item.userChoice && item.userChoice !== item.ans) {
-            cardClass = "border-rose-500 bg-rose-500/15 text-rose-900 dark:text-rose-100";
-            badgeClass = "bg-rose-500 text-white";
-            statusIcon = `<span class="text-base shrink-0">❌</span>`;
-          } else {
-            cardClass = "border-slate-500/15 opacity-60";
-          }
-        } else if (state.mode === "exam" && item.userChoice === optIdx) {
-          cardClass = "border-[#2AABEE] bg-[#2AABEE]/15";
-          badgeClass = "bg-[#2AABEE] text-white";
-          statusIcon = `<span class="text-sm text-[#2AABEE] font-bold shrink-0">●</span>`;
-        }
-
-        btn.className = `tg-inline-btn w-full text-left p-3 sm:p-3.5 rounded-xl border-2 flex items-center justify-between gap-3 ${cardClass}`;
-        btn.onclick = () => selectOption(optIdx);
-        btn.innerHTML = `
-          <div class="flex items-start gap-2.5 min-w-0">
-            <span class="w-6 h-6 rounded-full ${badgeClass} text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
-              ${LETTERS[optIdx]}
-            </span>
-            <span class="text-xs sm:text-sm font-medium leading-snug break-words">${optText}</span>
-          </div>
-          ${statusIcon}
-        `;
-        container.appendChild(btn);
-      });
-
-      // Explanation Box
-      const expBox = document.getElementById("explanation-box");
-      if (showInstant) {
-        const isRight = item.userChoice === item.ans;
-        expBox.classList.remove("hidden");
-        document.getElementById("explanation-status").textContent = isRight
-          ? "To‘g‘ri javob! Barakalla 👏"
-          : `Xato! To‘g‘ri javob: ${LETTERS[item.ans]}) ${item.opts[item.ans]}`;
-        document.getElementById("explanation-status").className = isRight
-          ? "font-bold text-emerald-600 dark:text-emerald-400"
-          : "font-bold text-rose-600 dark:text-rose-400";
-        document.getElementById("explanation-text").textContent = item.exp;
-      } else {
-        expBox.classList.add("hidden");
-      }
-
-      // Navigation buttons
-      document.getElementById("prev-btn").disabled = idx === 0;
-      document.getElementById("next-btn-label").textContent =
-        idx === total - 1 ? "Natijani ko‘rish 🏁" : "Keyingi ➡️";
-
-      renderQuestionNavGrid();
-    }
-
-    function selectOption(optIdx) {
-      const item = state.questions[state.currentIndex];
-      if (state.mode === "quiz" && item.userChoice !== null) return;
-
-      item.userChoice = optIdx;
-      const isCorrect = optIdx === item.ans;
-
-      // Track mistakes in localStorage
-      if (isCorrect) {
-        state.wrongIds.delete(item.id);
-      } else {
-        state.wrongIds.add(item.id);
-      }
-      localStorage.setItem("iq_wrong_ids", JSON.stringify([...state.wrongIds]));
-
-      if (state.mode === "quiz") {
-        playChime(isCorrect);
-        renderQuestion();
-
-        // Auto-advance like Telegram Quiz Bot if enabled
-        if (state.autoNext) {
-          const indicator = document.getElementById("auto-advance-indicator");
-          indicator.classList.remove("hidden");
-          state.autoNextTimeout = setTimeout(() => {
-            if (state.currentIndex < state.questions.length - 1) {
-              state.currentIndex++;
-              renderQuestion();
-            } else {
-              finishQuiz();
-            }
-          }, 1350);
-        }
-      } else {
-        // Exam mode: highlight choice and move forward
-        renderQuestion();
-      }
-    }
-
-    function prevQuestion() {
-      if (state.currentIndex > 0) {
-        state.currentIndex--;
-        renderQuestion();
-      }
-    }
-
-    function nextQuestion() {
-      if (state.currentIndex < state.questions.length - 1) {
-        state.currentIndex++;
-        renderQuestion();
-      } else {
-        confirmFinishQuiz();
-      }
-    }
-
-    function renderQuestionNavGrid() {
-      const grid = document.getElementById("question-nav-grid");
-      grid.innerHTML = "";
-      state.questions.forEach((q, i) => {
-        const btn = document.createElement("button");
-        btn.textContent = i + 1;
-        let cls = "bg-slate-500/10 opacity-75";
-
-        if (q.userChoice !== null) {
-          if (state.mode === "quiz") {
-            cls = q.userChoice === q.ans
-              ? "bg-emerald-500 text-white font-bold"
-              : "bg-rose-500 text-white font-bold";
-          } else {
-            cls = "bg-[#2AABEE] text-white font-bold";
-          }
-        }
-        if (i === state.currentIndex) {
-          cls += " ring-2 ring-[#2AABEE] ring-offset-1 dark:ring-offset-[#182533]";
-        }
-        btn.className = `h-7 rounded-lg text-xs transition ${cls}`;
-        btn.onclick = () => {
-          state.currentIndex = i;
-          renderQuestion();
-        };
-        grid.appendChild(btn);
-      });
-    }
-
-    // =========================================================================
-    // 7. FINISH QUIZ & RESULTS SCREEN
-    // =========================================================================
-    function confirmFinishQuiz() {
-      const unanswered = state.questions.filter((q) => q.userChoice === null).length;
-      if (unanswered === 0) {
-        finishQuiz();
+      const total = currentQuestions.length;
+      if (currentIndex >= total) {
+        renderResult();
         return;
       }
-      openConfirmModal(
-        "Testni yakunlaysizmi?",
-        `Hali ${unanswered} ta savolga javob berilmagan. Baribir yakunlab natijani ko‘rasizmi?`,
-        finishQuiz
-      );
-    }
 
-    function finishQuiz() {
-      clearTimeout(state.autoNextTimeout);
-      clearInterval(state.timerInterval);
+      const item = currentQuestions[currentIndex];
+      const existing = userAnswers[currentIndex];
+      const mode = modeSelect.value;
+      const letters = ["A", "B", "C", "D"];
 
-      const total = state.questions.length;
-      let correct = 0;
-      state.questions.forEach((q) => {
-        if (q.userChoice === q.ans) correct++;
-      });
+      progressLabel.textContent = `Savol ${currentIndex + 1} / ${total}`;
+      progressBar.style.width = `${((currentIndex + 1) / total) * 100}%`;
 
-      const wrong = total - correct;
-      const percent = Math.round((correct / total) * 100);
+      quizContainer.innerHTML = `
+        <div class="q-num">${currentVariant}-VARIANT • ${currentIndex + 1}-SAVOL</div>
+        <div class="q-text">${item.q}</div>
+        <div class="options" id="optionsBox"></div>
+        <div class="feedback" id="feedbackBox"></div>
+        <div class="footer-nav">
+          <button class="secondary" id="prevBtn" ${currentIndex === 0 ? "disabled" : ""}>⬅ Oldingi</button>
+          <button class="secondary" id="nextBtn">${currentIndex === total - 1 ? "Natijani ko‘rish 🏁" : "Keyingi ➡"}</button>
+        </div>
+      `;
 
-      // Save best score for numbered variants
-      if (state.quizType === "variant") {
-        const key = `iq_best_v${state.variantNum}`;
-        const prev = parseInt(localStorage.getItem(key) || "-1", 10);
-        if (correct > prev) localStorage.setItem(key, String(correct));
-      }
+      const optionsBox = document.getElementById("optionsBox");
+      const feedbackBox = document.getElementById("feedbackBox");
 
-      document.getElementById("result-badge").textContent = document.getElementById("quiz-badge").textContent;
-      document.getElementById("result-score-big").textContent = `${correct} / ${total}`;
-      document.getElementById("result-percent-text").textContent = `To‘g‘ri javoblar ulushi: ${percent}%`;
-      document.getElementById("stat-correct").textContent = correct;
-      document.getElementById("stat-wrong").textContent = wrong;
-      document.getElementById("stat-time").textContent = formatTime(state.secondsElapsed);
+      item.choices.forEach((choiceText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${choiceText}</span>`;
 
-      let emoji = "📚";
-      let verdict = "Yana bir bor takrorlab chiqsangiz, natijangiz albatta yuqori bo‘ladi!";
-      if (percent >= 86) {
-        emoji = "🏆";
-        verdict = "A’lo natija (5 baho)! Yakuniy imtihonga to‘liq tayyorsiz!";
-      } else if (percent >= 71) {
-        emoji = "👏";
-        verdict = "Yaxshi natija (4 baho)! Xato qilingan savollarni ko‘rib chiqing.";
-      } else if (percent >= 56) {
-        emoji = "👍";
-        verdict = "Qoniqarli natija (3 baho). Ko‘proq variant ishlab mustahkamlang.";
-      }
-      document.getElementById("result-emoji").textContent = emoji;
-      document.getElementById("result-verdict").textContent = verdict;
-
-      document.getElementById("quiz-screen").classList.add("hidden");
-      document.getElementById("results-screen").classList.remove("hidden");
-      filterReview("all");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function filterReview(mode) {
-      const allBtn = document.getElementById("rev-filter-all");
-      const wrongBtn = document.getElementById("rev-filter-wrong");
-      if (mode === "all") {
-        allBtn.className = "px-3 py-1 rounded-lg bg-[#2AABEE] text-white";
-        wrongBtn.className = "px-3 py-1 rounded-lg bg-slate-500/15";
-      } else {
-        wrongBtn.className = "px-3 py-1 rounded-lg bg-rose-500 text-white";
-        allBtn.className = "px-3 py-1 rounded-lg bg-slate-500/15";
-      }
-
-      const list = document.getElementById("review-list");
-      list.innerHTML = "";
-
-      state.questions.forEach((q, idx) => {
-        const isCorrect = q.userChoice === q.ans;
-        if (mode === "wrong" && isCorrect) return;
-
-        const userText = q.userChoice !== null
-          ? `${LETTERS[q.userChoice]}) ${q.opts[q.userChoice]}`
-          : "Belgilanmagan";
-        const rightText = `${LETTERS[q.ans]}) ${q.opts[q.ans]}`;
-
-        const card = document.createElement("div");
-        card.className = `p-3.5 rounded-xl border text-xs sm:text-sm space-y-1.5 ${
-          isCorrect
-            ? "border-emerald-500/30 bg-emerald-500/8"
-            : "border-rose-500/30 bg-rose-500/8"
-        }`;
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <p class="font-bold leading-snug">${idx + 1}. ${q.q}</p>
-            <span class="shrink-0">${isCorrect ? "✅" : "❌"}</span>
-          </div>
-          <p class="${isCorrect ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"} font-medium">
-            Sizning javobingiz: ${userText}
-          </p>
-          ${!isCorrect ? `<p class="text-emerald-600 dark:text-emerald-400 font-semibold">To‘g‘ri javob: ${rightText}</p>` : ""}
-          <p class="text-[11px] opacity-75 pt-0.5">💡 ${q.exp}</p>
-        `;
-        list.appendChild(card);
-      });
-
-      if (!list.innerHTML) {
-        list.innerHTML = `<p class="text-center text-xs sm:text-sm py-4 opacity-70">🎉 Barcha savollarga to‘g‘ri javob bergansiz!</p>`;
-      }
-    }
-
-    function retryCurrentQuiz() {
-      startQuiz(state.quizType, state.variantNum);
-    }
-
-    function goHome() {
-      clearTimeout(state.autoNextTimeout);
-      clearInterval(state.timerInterval);
-      document.getElementById("quiz-screen").classList.add("hidden");
-      document.getElementById("results-screen").classList.add("hidden");
-      document.getElementById("home-screen").classList.remove("hidden");
-      renderHome();
-    }
-
-    // =========================================================================
-    // 8. SHARING IN TELEGRAM GROUP
-    // =========================================================================
-    function copyTextFallback(text) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        showToast("Matn buferga nusxalandi! Telegram guruhga tashlashingiz mumkin.", "📋");
-      } catch (e) {
-        showToast("Nusxalashda xatolik yuz berdi", "⚠️");
-      }
-      document.body.removeChild(ta);
-    }
-
-    function shareBotToTelegram() {
-      const variantPart = state.quizType === "variant" ? ` (${state.variantNum}-variant)` : "";
-      const shareText = `📊 Iqtisodiyot nazariyasi — Yakuniy Test Quiz Bot${variantPart}\n✅ 210 ta savol • 20 xil variant\nKeling, kim ko‘proq topishini sinab ko‘ramiz!`;
-      const url = window.location.href;
-      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(shareText)}`;
-      window.open(tgShareUrl, "_blank", "noopener,noreferrer");
-      copyTextFallback(`${shareText}\n${url}`);
-    }
-
-    function getResultShareMessage() {
-      const label = document.getElementById("result-badge").textContent;
-      const score = document.getElementById("result-score-big").textContent;
-      const pct = document.getElementById("result-percent-text").textContent.replace("To‘g‘ri javoblar ulushi: ", "");
-      const time = document.getElementById("stat-time").textContent;
-      return `📊 Iqtisodiyot nazariyasi — Quiz Bot\n🗂 ${label}\n🏆 Natijam: ${score} (${pct})\n⏱ Vaqt: ${time}\n\nSiz ham ishlab ko‘ring! 👇`;
-    }
-
-    function shareScoreToTelegram() {
-      const text = getResultShareMessage();
-      const url = window.location.href;
-      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-      window.open(tgShareUrl, "_blank", "noopener,noreferrer");
-    }
-
-    function copyResultText() {
-      copyTextFallback(`${getResultShareMessage()}\n${window.location.href}`);
-    }
-
-    // =========================================================================
-    // 9. INITIALIZATION & HASH ROUTING
-    // =========================================================================
-    window.addEventListener("DOMContentLoaded", () => {
-      if (localStorage.getItem("iq_dark") === "1") {
-        document.documentElement.classList.add("dark");
-        document.getElementById("theme-btn").textContent = "☀️";
-      }
-      renderHome();
-
-      // Open specific variant directly if shared via #v=3
-      const match = window.location.hash.match(/^#v=(\d+)$/);
-      if (match) {
-        const vNum = parseInt(match[1], 10);
-        if (vNum >= 1 && vNum <= 20) {
-          startQuiz("variant", vNum);
+        if (existing) {
+          btn.disabled = true;
+          if (mode === "instant") {
+            if (idx === item.answerIndex) btn.classList.add("correct");
+            else if (idx === existing.chosenIndex && !existing.isCorrect) btn.classList.add("wrong");
+          } else if (idx === existing.chosenIndex) {
+            btn.style.borderColor = "var(--accent)";
+          }
+        } else {
+          btn.addEventListener("click", () => handleSelect(idx));
         }
+        optionsBox.appendChild(btn);
+      });
+
+      if (existing && mode === "instant") {
+        feedbackBox.classList.add("show", existing.isCorrect ? "ok" : "bad");
+        feedbackBox.textContent = existing.isCorrect
+          ? "✅ To‘g‘ri javob!"
+          : `❌ Noto‘g‘ri. To‘g‘ri javob: ${letters[item.answerIndex]}) ${item.correct}`;
       }
-    });
+
+      document.getElementById("prevBtn").addEventListener("click", () => {
+        clearTimeout(autoAdvanceTimer);
+        if (currentIndex > 0) {
+          currentIndex--;
+          renderQuestion();
+        }
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", goNextQuestion);
+    }
+
+    function handleSelect(chosenIndex) {
+      const item = currentQuestions[currentIndex];
+      const isCorrect = chosenIndex === item.answerIndex;
+      userAnswers[currentIndex] = { chosenIndex, isCorrect };
+      updateHeaderScore();
+
+      const mode = modeSelect.value;
+      const letters = ["A", "B", "C", "D"];
+      const buttons = quizContainer.querySelectorAll(".opt-btn");
+      buttons.forEach(b => (b.disabled = true));
+
+      if (mode === "instant") {
+        buttons[item.answerIndex].classList.add("correct");
+        if (!isCorrect) buttons[chosenIndex].classList.add("wrong");
+
+        const feedbackBox = document.getElementById("feedbackBox");
+        feedbackBox.classList.add("show", isCorrect ? "ok" : "bad");
+        feedbackBox.textContent = isCorrect
+          ? "✅ To‘g‘ri javob! Keyingi savolga o‘tyapti..."
+          : `❌ Noto‘g‘ri. To‘g‘ri javob: ${letters[item.answerIndex]}) ${item.correct}`;
+
+        // Xato javobda 3.5 soniya, to'g'ri javobda 1.2 soniya kutadi
+        const delay = isCorrect ? 1200 : 3500;
+        autoAdvanceTimer = setTimeout(goNextQuestion, delay);
+      } else {
+        buttons[chosenIndex].style.borderColor = "var(--accent)";
+        autoAdvanceTimer = setTimeout(goNextQuestion, 400);
+      }
+    }
+
+    function renderResult() {
+      const total = currentQuestions.length;
+      const correctCount = userAnswers.filter(a => a && a.isCorrect).length;
+      const percent = Math.round((correctCount / total) * 100);
+      const letters = ["A", "B", "C", "D"];
+
+      progressLabel.textContent = `Yakunlandi: ${correctCount} / ${total}`;
+      progressBar.style.width = "100%";
+
+      let reviewHtml = "";
+      currentQuestions.forEach((qItem, i) => {
+        const ua = userAnswers[i];
+        const ok = ua && ua.isCorrect;
+        const chosenText = ua ? `${letters[ua.chosenIndex]}) ${qItem.choices[ua.chosenIndex]}` : "Belgilanmagan";
+        reviewHtml += `
+          <div style="text-align:left; background:var(--card-2); border:1px solid ${ok ? "var(--ok-border)" : "var(--bad-border)"}; border-radius:12px; padding:10px 12px; margin-bottom:8px; font-size:13px;">
+            <div style="font-weight:700; margin-bottom:4px;">${ok ? "✅" : "❌"} ${i + 1}. ${qItem.q}</div>
+            <div style="color:var(--muted);">Sizning javob: ${chosenText}</div>
+            ${!ok ? `<div style="color:#86efac; margin-top:2px;">To‘g‘ri javob: ${letters[qItem.answerIndex]}) ${qItem.correct}</div>` : ""}
+          </div>
+        `;
+      });
+
+      const shareText = encodeURIComponent(
+        `📊 Iqtisodiyot nazariyasi (${currentVariant}-variant)\nNatijam: ${correctCount} / ${total} (${percent}%)\nSen ham ishlab ko‘r: ${window.location.href}`
+      );
+
+      quizContainer.innerHTML = `
+        <div class="result-box">
+          <div style="color:var(--muted); font-size:14px;">${currentVariant}-variant natijasi</div>
+          <div class="score-big">${correctCount} / ${total}</div>
+          <div style="font-size:16px; font-weight:600;">To‘g‘ri javoblar ulushi: ${percent}%</div>
+          <div class="share-row">
+            <a href="https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${shareText}" target="_blank" style="text-decoration:none;">
+              <button class="primary" type="button">✈️ Telegram guruhga ulashish</button>
+            </a>
+            <button class="secondary" type="button" id="copyResultBtn">📋 Natijani nusxalash</button>
+            <button class="secondary" type="button" id="retrySameBtn">🔁 Qayta ishlash</button>
+          </div>
+          <div style="margin-top:20px; text-align:left;">
+            <div style="font-weight:700; margin-bottom:10px;">Savollar tahlili:</div>
+            ${reviewHtml}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("copyResultBtn").addEventListener("click", () => {
+        navigator.clipboard?.writeText(
+          `Iqtisodiyot nazariyasi (${currentVariant}-variant): ${correctCount}/${total} (${percent}%) — ${window.location.href}`
+        );
+        showToast("Natija nusxalandi!");
+      });
+      document.getElementById("retrySameBtn").addEventListener("click", initQuiz);
+    }
+
+    variantSelect.addEventListener("change", initQuiz);
+    modeSelect.addEventListener("change", renderQuestion);
+    restartBtn.addEventListener("click", initQuiz);
+
+    initQuiz();
   </script>
 </body>
 </html>
